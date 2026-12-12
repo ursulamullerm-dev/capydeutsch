@@ -204,6 +204,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
 @keyframes rdrive{0%{transform:translateX(-110%)}40%{transform:translateX(35vw) rotate(-3deg)}50%{transform:translateX(38vw) translateY(-14px)}60%{transform:translateX(41vw)}100%{transform:translateX(110vw)}}
 @keyframes rfly{0%{transform:translate(-110%,10vh)}35%{transform:translate(30vw,-25vh) rotate(-6deg)}55%{transform:translate(45vw,-35vh) rotate(4deg)}100%{transform:translate(110vw,-110vh) rotate(-8deg)}}
 @keyframes rsail{0%{transform:translateX(-110%)}20%{transform:translateX(10vw) rotate(4deg)}40%{transform:translateX(30vw) rotate(-4deg)}60%{transform:translateX(50vw) rotate(4deg)}80%{transform:translateX(75vw) rotate(-4deg)}100%{transform:translateX(110vw)}}
+.stop .sn{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);font:900 12px Nunito,sans-serif;color:#5b21b6;white-space:nowrap}
 </style><body>
 <canvas id="fx" aria-hidden="true"></canvas><div id="dance" aria-live="polite" hidden><div class="dbox"><img id="dimg" src="img/capy_dance.webp" alt="Capy tanzt"><div class="dtx" id="dtx"></div></div></div><div hidden><img src="img/capy_jump.webp" alt=""><img src="img/capy_think.webp" alt=""><img src="img/capy_thumb.webp" alt=""></div>
 <header class="hd"><div class="hin">
@@ -258,7 +259,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 5 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 6 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -619,7 +620,7 @@ function drawMap(){const GD=goldDays();const gp=Math.round(plan.pp/N*100),gk=ALL
   const r0=mapAll?0:Math.max(0,cr-1),r1=mapAll?Math.ceil(DAYS/cols)-1:Math.min(Math.ceil(DAYS/cols)-1,r0+3);let h='';
   for(let k=r0*cols+1;k<=Math.min(DAYS,(r1+1)*cols);k++){const i=k-1,row=Math.floor(i/cols)-r0,col=Math.floor(i/cols)%2?cols-1-i%cols:i%cols,sp=k%7===0;
     const st=k<=dd?'done':k===cur?'now':'lock',gold=k<=dd&&plan.gold[GD[k-1]];
-    h+=`<div class="cell${st==='now'?' cur':''}" style="grid-row:${row+1};grid-column:${col+1}"><button class="stop ${st}${sp?' sp':''}${gold?' gold':''}" data-k="${k}" ${st==='now'?`style="--p:${dayPct()}"`:''} aria-label="Tag ${k}">${gold?'⭐':st==='done'?'✓':sp?(st==='lock'?'🎁':'🎉'):k}</button>${st==='now'?`<span class="pct">${dayPct()}%</span>`:''}</div>`}
+    h+=`<div class="cell${st==='now'?' cur':''}" style="grid-row:${row+1};grid-column:${col+1}"><button class="stop ${st}${sp?' sp':''}${gold?' gold':''}" data-k="${k}" ${st==='now'?`style="--p:${dayPct()}"`:''} aria-label="Tag ${k}">${gold?'⭐':st==='done'?'✓':sp?(k===DAYS?'🏁':st==='lock'?'🎁':'🎉'):k}${sp?`<small class="sn">${k===DAYS?'Ziel · '+k:k}</small>`:''}</button>${st==='now'?`<span class="pct">${dayPct()}%</span>`:''}</div>`}
   $('map').innerHTML=`<svg class="path" id="mpath" aria-hidden="true"></svg>`+h+`<img class="walker${ride?' ride':''}" id="walker" src="${ride?'img/veh_'+ride.slice(2)+'.webp':outImg()}" alt="Capy">`;
   $('mapmore').textContent=mapAll?'Weniger zeigen':`Ganzen Weg zeigen (${DAYS} Tage)`;
   $('map').querySelectorAll('.stop').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;
@@ -783,7 +784,7 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=5;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=6;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()});
 const b64e=str=>btoa(unescape(encodeURIComponent(str))),b64d=str=>decodeURIComponent(escape(atob(str)));
 $('bkcode').onfocus=()=>$('bkcode').select();
