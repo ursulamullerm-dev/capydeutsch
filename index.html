@@ -225,7 +225,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
 .rscene .hempty{position:absolute;left:50%;top:30%;transform:translateX(-50%);background:#fff;color:#4c1d95;font:800 15px Nunito,sans-serif;padding:8px 14px;border-radius:16px;z-index:4;text-align:center}
 .hshop{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
 .pic{position:relative;overflow:hidden}.pic .spi{position:absolute;width:300%;height:300%;max-width:none;pointer-events:none;user-select:none}
-</style><body>
+.pic .wimg{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}</style><body>
 <canvas id="fx" aria-hidden="true"></canvas><div id="dance" aria-live="polite" hidden><div class="dbox"><img id="dimg" src="img/capy_dance.webp" alt="Capy tanzt"><div class="dtx" id="dtx"></div></div></div><div hidden><img src="img/capy_jump.webp" alt=""><img src="img/capy_think.webp" alt=""><img src="img/capy_thumb.webp" alt=""></div>
 <header class="hd"><div class="hin">
   <img class="owl" id="owl" src="img/capy.webp" alt="Capy, das Capybara">
@@ -286,7 +286,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 19 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 20 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -337,7 +337,7 @@ const words=()=>{const td=plan.day&&plan.day.n?PLAN.slice(plan.day.s,Math.min(pl
 const secOf=x=>{if(TM[sel]&&TM[sel].sec[x.n])return TM[sel].sec[x.n];for(const t of T){const v=TM[t.id].sec[x.n];if(v)return t.n+' · '+v}return ''};
 const full=x=>(x.a?x.a+' ':'')+x.w;
 const cw=x=>x.a?`<span class="${x.a}">${esc(full(x))}</span>`:esc(x.w);
-const SPI=x=>{const n=x.n;return `<img class="spi" src="img/${SPF(n)}.webp" alt="" draggable="false" onerror="sprErr(this)" style="left:${-(n%3)*100}%;top:${-Math.floor(n%9/3)*100}%">`};
+const SPI=x=>`<img class="wimg" src="img/w/${x.n}.webp" alt="" draggable="false" decoding="async" onerror="sprErr(this)">`;
 function sprErr(im){const t=+(im.dataset.t||0);if(t>=5)return;im.dataset.t=t+1;setTimeout(()=>{im.src=im.src.split('?')[0]+'?r='+(t+1)+'_'+Date.now()},700*(t+1))}
 const pic=(x,c='')=>`<span class="pic pop ${c}" role="img" aria-label="${esc(x.w)}">${SPI(x)}</span>`;
 const lvl=x=>known[x.id]||0;
@@ -434,7 +434,7 @@ function todayCard(){const el=$('today');
   $('tgo').onclick=()=>go('heute')}
 function steps(ph){const d=plan.day,rl=d.r?d.r.length:0;const S=[['lernen',`1 Neue Wörter ${Math.min(d.n,plan.pp-d.s)}/${d.n}`],['quiz',`2 Test ${d.q.length}/${d.n}`],['wdh',`3 Wiederholen ${d.rq.length}/${d.r?rl:'…'} · +1 ⭐ extra`]];
   const ord=['lernen','quiz','wdh','fertig'];return `<div class="steps">${S.map(([k,t])=>`<span class="${ord.indexOf(k)<ord.indexOf(ph)?'ok':k===ph?'on':''}">${t}</span>`).join('')}</div>`}
-function heute(){ensureDay();todayCard();try{const dd=plan.day;PLAN.slice(dd.s,dd.s+dd.n).concat(PLAN.slice(Math.max(0,dd.s-60),dd.s)).forEach(i=>spLoad(SPF(ALL[i].n)))}catch(e){}try{drawMap()}catch(e){}const d=plan.day;d.fa=d.fa||[];
+function heute(){ensureDay();todayCard();try{drawMap()}catch(e){}const d=plan.day;d.fa=d.fa||[];
   const fa1=(x,ok)=>{d.tr=d.tr||{};d.tr[x.n]=(d.tr[x.n]||0)+1;if(!d.fa.includes(x.n)){d.fa.push(x.n);sched(x,ok)}};
   const mine=PLAN.slice(d.s,d.s+d.n).map(i=>ALL[i]);
   if(plan.pp<d.s+d.n){/* learning */
@@ -881,7 +881,7 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=19;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=20;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAct>15*60e3)checkUpd()});
 $('tontest').onclick=()=>{const was=mute;if(mute){mute=false}unlockAudio();play([[523,0,.2],[659,.2,.2],[784,.4,.4]],'triangle',.2);
