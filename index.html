@@ -791,8 +791,10 @@ const parseCode=raw=>{let v=String(raw||'').replace(/[\s​ ]+/g,'');const i=v.
   for(let cut=0;cut<4;cut++){const w=v.slice(0,v.length-cut);const pad=w+'='.repeat((4-w.length%4)%4);try{const o=JSON.parse(b64d(pad));if(o&&typeof o==='object')return o}catch(e){}}
   return null};
 let rArm=false;$('bkload').onclick=()=>{const v=$('bkin').value;const s=parseCode(v);if(!s){$('bkmsg').textContent=v.replace(/\s/g,'').length<50?'❌ No hay ningún código pegado.':`❌ El código está incompleto (${v.replace(/\s/g,'').length} letras pegadas). Vuelve a copiarlo entero: en la versión antigua pulsa «Guardar copia», luego toca dentro del cuadro, «Seleccionar todo» y «Copiar».`;return}
+  const sd=Object.keys((s.plan||{}).done||{}).length,sp=(s.plan||{}).pp||0,sst=s.stars||0;
+  if(!sd&&!sp&&!sst){rArm=false;$('bkmsg').textContent='⚠️ Este código está vacío: tiene 0 días, 0 palabras y 0 estrellas. El aparato donde lo creaste ya no tenía avance guardado, así que no hay nada que recuperar.';return}
   if(!rArm){rArm=true;$('bkload').textContent='Sí, recuperar este avance';$('bkmsg').textContent=`Este código tiene ${Object.keys((s.plan||{}).done||{}).length} días hechos, ${(s.plan||{}).pp||0} palabras vistas y ${s.stars||0} estrellas. Pulsa otra vez para recuperarlo (sustituye el avance actual).`;return}
-  rArm=false;$('bkload').textContent='Recuperar';applyState(s);buildPlan();save();setCapy();setTopic(sel);stat();$('bkmsg').textContent='✅ Avance recuperado.';$('bkin').value=''};
+  rArm=false;$('bkload').textContent='Recuperar';applyState(s);buildPlan();save();setCapy();setTopic(sel);stat();$('bkmsg').textContent=`✅ Avance recuperado: ${sd} días, ${sp} palabras, ${sst} estrellas.`;$('bkin').value=''};
 }
 </script>
 </body>
