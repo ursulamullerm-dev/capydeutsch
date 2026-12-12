@@ -259,7 +259,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 10 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 11 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -389,7 +389,8 @@ function todayCard(){const el=$('today');
   if(!plan.start){el.className='today';el.innerHTML=`<div><h2>📅 Meine Aufgabe für heute</h2><p>${K} neue Wörter + kleiner Test + Wiederholen · ca. 20–30 Minuten</p></div><button class="btn" id="tgo">Los geht's! →</button>`}
   else{const done=plan.done[today()],dn=dayNo()+1,pp=plan.pp,tg=target(),diff=pp-tg;
     el.className='today'+(done?' done':'');
-    el.innerHTML=(done?ring(100,74,'100%','heute'):ring(dayPct(),74,dayPct()+'%','heute'))+`<div style="flex:1"><h2>${done?'✅ Heute erledigt!':'📅 Meine Aufgabe für heute'}</h2><p>Tag ${Math.min(dn,DAYS)} von ${DAYS} · ${pp} von ${N} Wörtern gesehen${diff>=0?' · super im Plan!':''}</p><p>📅 ${dayStreak()} Tag${dayStreak()===1?'':'e'} hintereinander${done?'':' – mach heute weiter!'}</p></div><button class="btn" id="tgo">${done?'Nochmal ansehen':'Los geht\'s! →'}</button>`}
+    const gd=plan.day&&plan.day.d===today()&&plan.day.gOn&&!plan.gold[today()]?plan.day:null,gp=gd?Math.round(gd.gq.length/Math.max(1,gd.g.length)*100):0;
+    el.innerHTML=(gd?ring(gp,74,gd.gq.length+'/'+gd.g.length,'⭐ Gold'):done?ring(100,74,'100%','heute'):ring(dayPct(),74,dayPct()+'%','heute'))+`<div style="flex:1"><h2>${gd?'⭐ Goldene Runde läuft':done?'✅ Heute erledigt!':'📅 Meine Aufgabe für heute'}</h2><p>Tag ${Math.min(dn,DAYS)} von ${DAYS} · ${pp} von ${N} Wörtern gesehen${diff>=0?' · super im Plan!':''}</p><p>📅 ${dayStreak()} Tag${dayStreak()===1?'':'e'} hintereinander${done?'':' – mach heute weiter!'}</p></div><button class="btn" id="tgo">${done?'Nochmal ansehen':'Los geht\'s! →'}</button>`}
   $('tgo').onclick=()=>go('heute')}
 function steps(ph){const d=plan.day,rl=d.r?d.r.length:0;const S=[['lernen',`1 Neue Wörter ${Math.min(d.n,plan.pp-d.s)}/${d.n}`],['quiz',`2 Test ${d.q.length}/${d.n}`],['wdh',`3 Wiederholen ${d.rq.length}/${d.r?rl:'…'} · +1 ⭐ extra`]];
   const ord=['lernen','quiz','wdh','fertig'];return `<div class="steps">${S.map(([k,t])=>`<span class="${ord.indexOf(k)<ord.indexOf(ph)?'ok':k===ph?'on':''}">${t}</span>`).join('')}</div>`}
@@ -681,10 +682,12 @@ let inAudio=false,hvoice=null;
 function deVoice(){if(!('speechSynthesis' in window))return null;const v=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));return v.find(v=>v.lang==='de-CH')||v.find(v=>v.lang==='de-DE'&&v.localService)||v[0]||null}
 if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=()=>{hvoice=deVoice()};hvoice=deVoice()}
 function sayDe(t){if(!('speechSynthesis' in window)||mute)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.onend=u.onerror=()=>{if(ac&&ac.state!=='running'){try{ac.close()}catch(e){}ac=null}};hvoice=hvoice||deVoice();if(hvoice)u.voice=hvoice;u.lang=hvoice?hvoice.lang:'de-DE';u.rate=.85;speechSynthesis.speak(u)}
-function audioDue(back){if(inAudio)return false;hturn++;
+let hLast=-9,hDay={d:'',n:0};
+function audioDue(back){if(inAudio)return false;hturn++;if(hDay.d!==today())hDay={d:today(),n:0};
+  if(hturn-hLast<3||hDay.n>=10)return false;
   const c=ALL.filter(x=>{const h=hc[x.id];return h&&!h.ok&&h.k>=5&&hturn-(h.t||0)>=3});
   if(!c.length||mute||!('speechSynthesis' in window))return false;
-  hearCheck(c[Math.floor(Math.random()*c.length)],back);return true}
+  hLast=hturn;hDay.n++;hearCheck(c[Math.floor(Math.random()*c.length)],back);return true}
 function hearCheck(x,back){inAudio=true;const h=hc[x.id];
   const opts=shuf([x,...others(x,ALL.filter(y=>y.n!==x.n),2,'w')]);
   B.innerHTML=`<div class="sec">🎧 Hör-Check · ${h.a+1} von 3</div><div class="sub">Du weisst dieses Wort schon gut! Hör zu und tippe auf das richtige Bild.</div>
@@ -793,7 +796,7 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=10;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=11;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAct>15*60e3)checkUpd()});
 const b64e=str=>btoa(unescape(encodeURIComponent(str))),b64d=str=>decodeURIComponent(escape(atob(str)));
