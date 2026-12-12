@@ -259,10 +259,11 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkmake">Guardar copia</button><button class="btn pk" id="bkcopy" hidden>Copiar</button></div>
     <textarea id="bkcode" class="bk" rows="3" readonly hidden aria-label="Código de copia"></textarea>
     <p class="hint" style="margin:10px 0 4px">Para recuperar: pega aquí el código de copia y pulsa «Recuperar».</p>
+    <div class="row" style="justify-content:flex-start"><button class="btn pk" id="tontest">🔊 Probar sonido</button></div><div class="hint" id="tonmsg"></div>
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 13 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 14 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -314,11 +315,14 @@ const lvl=x=>known[x.id]||0;
 
 /* ---------- sound ---------- */
 let ac=null;
+function newAC(){try{if(ac)ac.close()}catch(e){}ac=new (window.AudioContext||window.webkitAudioContext)();return ac}
 function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-  try{if(ac&&ac.state!=='running'&&ac.state!=='suspended'){try{ac.close()}catch(e){}ac=null}if(ac&&ac.state==='suspended'){ac.resume().then(()=>{},()=>{});setTimeout(()=>{if(ac&&ac.state!=='running'){try{ac.close()}catch(e){}ac=null}},400)}ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}
-  try{if(!window._sil){const a=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=');a.setAttribute('playsinline','');a.volume=.01;a.play().catch(()=>{});window._sil=a}}catch(e){}}
+  try{if(!ac||ac.state==='closed'||ac.state==='interrupted')newAC();if(ac.state!=='running')ac.resume().catch(()=>{});
+    const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}
+  try{if(!window._sil){const a=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=');a.setAttribute('playsinline','');a.volume=.01;if(!navigator.webdriver)a.loop=true;window._sil=a}
+    if(window._sil.paused)window._sil.play().catch(()=>{})}catch(e){}}
 ['touchend','pointerdown','click','keydown'].forEach(ev=>addEventListener(ev,unlockAudio,{passive:true}));
-function play(notes,type='triangle',vol=.16){if(mute)return;try{if(ac&&(ac.state==='closed'||ac.state==='interrupted')){try{ac.close()}catch(e){}ac=null}ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+function play(notes,type='triangle',vol=.16){if(mute)return;try{if(!ac||ac.state==='closed'||ac.state==='interrupted')newAC();if(ac.state!=='running')ac.resume().catch(()=>{});
   notes.forEach(([f,at,du])=>{const t0=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+du);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+du+.05)})}catch(e){}}
 const SFX={
   ok:()=>play([[660,0,.2],[880,.09,.2],[1320,.18,.25]]),
@@ -692,7 +696,7 @@ function flipper(){const fc=$('fc');const t=()=>fc.classList.toggle('on');fc.onc
 let inAudio=false,hvoice=null;
 function deVoice(){if(!('speechSynthesis' in window))return null;const v=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));return v.find(v=>v.lang==='de-CH')||v.find(v=>v.lang==='de-DE'&&v.localService)||v[0]||null}
 if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=()=>{hvoice=deVoice()};hvoice=deVoice()}
-function sayDe(t){if(!('speechSynthesis' in window)||mute)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.onend=u.onerror=()=>{if(ac&&ac.state!=='running'){try{ac.close()}catch(e){}ac=null}};hvoice=hvoice||deVoice();if(hvoice)u.voice=hvoice;u.lang=hvoice?hvoice.lang:'de-DE';u.rate=.85;speechSynthesis.speak(u)}
+function sayDe(t){if(!('speechSynthesis' in window)||mute)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.onend=u.onerror=()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{});if(window._sil&&window._sil.paused)window._sil.play().catch(()=>{})};hvoice=hvoice||deVoice();if(hvoice)u.voice=hvoice;u.lang=hvoice?hvoice.lang:'de-DE';u.rate=.85;speechSynthesis.speak(u)}
 let hLast=-9,hDay={d:'',n:0};
 function audioDue(back){if(inAudio)return false;hturn++;if(hDay.d!==today())hDay={d:today(),n:0};
   if(hturn-hLast<3||hDay.n>=10)return false;
@@ -807,9 +811,11 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=13;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=14;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAct>15*60e3)checkUpd()});
+$('tontest').onclick=()=>{const was=mute;if(mute){mute=false}unlockAudio();play([[523,0,.2],[659,.2,.2],[784,.4,.4]],'triangle',.2);
+  setTimeout(()=>{$('tonmsg').textContent=`Versión ${MYV} · Sonido de la app: ${was?'estaba APAGADO (🔇), lo he encendido':'encendido'} · Audio: ${ac?ac.state:'—'}. Si no has oído tres notas, sube el volumen del iPad y quita el modo silencio.`;if(was){save();stat()}},700)};
 const b64e=str=>btoa(unescape(encodeURIComponent(str))),b64d=str=>decodeURIComponent(escape(atob(str)));
 $('bkcode').onfocus=()=>$('bkcode').select();
 $('bkmake').onclick=()=>{const code='CAPY1:'+b64e(JSON.stringify(snapshot()));$('bkcode').value=code;$('bkcode').hidden=false;$('bkcopy').hidden=false;$('bkmsg').textContent='Copia creada. Pulsa «Copiar» y pégala en Notas o en un mensaje para guardarla.'};
