@@ -259,7 +259,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 6 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 7 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -438,11 +438,18 @@ function goldDone(){const d=plan.day;plan.gold[today()]=1;d.gOn=0;stars+=10;save
   else{SFX.streak();confetti(260);dance('Goldener Tag! ⭐ +10 Bonus-Sterne!',4000)}
   say('Goldene Runde geschafft! +10 ⭐','jump');heute()}
 function quiz(x,ph,pool,done){
-  const kind=x.a&&Math.random()<.25?'art':Math.random()<.55?'mean':'raet';
+  const kind=(ph==='wdh'||ph==='gold')&&Math.random()<.5?'esde':x.a&&Math.random()<.25?'art':Math.random()<.55?'mean':'raet';
   const head=steps(ph)+`<div class="sec">${ph==='quiz'?'Test: neue Wörter':ph==='gold'?`⭐ Goldene Runde ${plan.day.gq.length}/${GN}`:'Wiederholen'}</div>`;
   if(kind==='art'){B.innerHTML=`${head}${pic(x)}<div class="sub">Welcher Artikel passt?</div><div class="big">___ ${esc(x.w)}</div><div class="row">${['der','die','das'].map(a=>`<button class="art ${a}" data-a="${a}">${a}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div><div id="after"></div>`;
     let fin=false;B.querySelectorAll('.art').forEach(b=>b.onclick=()=>{if(fin)return;fin=true;const ok=b.dataset.a===x.a;bump(x,ok?1:-1);
       $('fb').innerHTML=(ok?'<span class="ok">Super! ⭐ </span>':'<span class="no">Es heisst </span>')+cw(x);afterNote(x,()=>done(ok))});return}
+  if(kind==='esde'){const oth=others(x,pool,3,'id').filter(o=>full(o)!==full(x));let L=[{t:full(x),a:x.a,ok:1}];
+    if(x.a){const wa=['der','die','das'].filter(a=>a!==x.a)[Math.random()<.5?0:1];L.push({t:wa+' '+x.w,a:wa})}
+    for(const o of oth){if(L.length>=3)break;L.push({t:full(o),a:o.a})}L=shuf(L);
+    B.innerHTML=`${head}${pic(x)}<div class="sub">Wie heisst das auf Deutsch?</div><div class="big" style="font-size:clamp(24px,5vw,36px)">«${esc(x.es)}»</div><div class="opts">${L.map((o,i)=>`<button class="opt" data-i="${i}">${o.a?`<span class="${o.a}">${esc(o.t)}</span>`:esc(o.t)}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div><div id="after"></div>`;
+    let fin=false;B.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(fin)return;fin=true;const ok=!!L[b.dataset.i].ok;
+      B.querySelectorAll('.opt').forEach(c=>{if(L[c.dataset.i].ok)c.classList.add('r')});if(!ok)b.classList.add('w');bump(x,ok?1:-1);
+      $('fb').innerHTML=(ok?'<span class="ok">Richtig! ⭐ </span>':'<span class="no">Es heisst </span>')+cw(x);afterNote(x,()=>done(ok))});return}
   if(kind==='mean')mc(x,`${head}${pic(x)}<div class="sub">Was heisst das auf Spanisch?</div><div class="big">${cw(x)}</div>`,o=>esc(o.es),'es',done,pool);
   else mc(x,`${head}<div class="sub">Welches Wort ist gemeint?</div><div class="big" style="font-size:clamp(22px,4.5vw,32px)">«${esc(x.xd)}»</div>`,o=>cw(o),'id',done,pool);
 }
@@ -784,7 +791,7 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=6;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=7;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()});
 const b64e=str=>btoa(unescape(encodeURIComponent(str))),b64d=str=>decodeURIComponent(escape(atob(str)));
 $('bkcode').onfocus=()=>$('bkcode').select();
