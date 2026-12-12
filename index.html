@@ -55,12 +55,13 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
 .btn.go{background:var(--teal);color:#fff}.btn.pk{background:var(--pink);color:#fff}
 .art{font:800 26px "Baloo 2",sans-serif;min-width:100px;min-height:66px;border-radius:20px;border:0;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.2)}
 .art.der{background:#1f6fe0}.art.die{background:#e0247a}.art.das{background:#12924a}
-.flip{cursor:pointer;perspective:1000px;max-width:600px;margin:0 auto}
-.flip .in{position:relative;min-height:520px;transition:transform .5s;transform-style:preserve-3d}
-.flip.on .in{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;border:4px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:4px;padding:16px 20px;background:var(--card);overflow:auto}
+.flip{cursor:pointer;max-width:600px;margin:0 auto}
+.flip .in{position:relative;min-height:520px}
+.flip.anim .in{animation:flip2 .4s ease-in-out}@keyframes flip2{0%{transform:scaleX(1)}50%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+.face.b{visibility:hidden}.flip.on .face.f{visibility:hidden}.flip.on .face.b{visibility:visible}
+.face{position:absolute;inset:0;border-radius:24px;border:4px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:4px;padding:16px 20px;background:var(--card);overflow:auto}
 .face.f{background:linear-gradient(160deg,var(--card) 55%,var(--soft))}
-.face.b{transform:rotateY(180deg);justify-content:flex-start;border-color:var(--teal)}
+.face.b{justify-content:flex-start;border-color:var(--teal)}
 .ex{border-top:3px dotted var(--line);padding-top:8px;margin-top:6px;font-size:15px;line-height:1.4}
 .exd{font:700 clamp(20px,3.6vw,25px)/1.35 Andika,sans-serif;margin:8px 0 4px;color:var(--ink)}
 .exs{background:var(--soft);border-left:6px solid var(--teal);border-radius:14px;padding:8px 12px;margin:8px 0 4px;font:400 clamp(19px,3.3vw,23px)/1.4 Andika,sans-serif;color:var(--ink)}
@@ -96,7 +97,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
 .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 20px}
 .bar{height:12px;background:var(--line);border-radius:8px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--das))}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:9;width:100%;height:100%}
-@media (prefers-reduced-motion:reduce){.flip .in{transition:none}.pop,.owl.hop,.opt.w{animation:none}}
+@media (prefers-reduced-motion:reduce){.flip.anim .in{animation:none}.pop,.owl.hop,.opt.w{animation:none}}
 @media(max-width:600px){.owl{width:78px;height:78px}.hud{margin-left:0}.flip .in{min-height:600px}}
 .chg{font:800 13px Nunito,sans-serif;color:var(--mut);margin:10px 2px 2px;text-transform:uppercase;letter-spacing:.06em}
 .today{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;background:linear-gradient(120deg,#2f6bff,#7c3aed);color:#fff;border-radius:24px;padding:14px 18px;margin:4px 0 14px;box-shadow:0 6px 0 #4c2bb0}
@@ -285,7 +286,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 18 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 19 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -759,7 +760,7 @@ const B=$('board');let mode='karten';
 const none=t=>{B.innerHTML=`<div class="empty">${t}</div>`};
 const front=x=>`<div class="face f"><div class="sec">${esc(secOf(x))}</div>${pic(x)}<div class="big">${cw(x)}</div>${x.p?`<div class="sub">Mehrzahl: <span class="die">die ${esc(x.p)}</span></div>`:''}<div class="sub" style="font-size:15px">👆 Tippe zum Umdrehen</div></div>`;
 const back=x=>`<div class="face b"><div style="display:flex;align-items:center;justify-content:center;gap:14px">${pic(x,'s')}<div class="big" style="font-size:clamp(24px,5vw,34px);margin:0;text-align:left">${cw(x)}${x.p?`<div class="sub" style="text-align:left;margin:0">die ${esc(x.p)}</div>`:''}</div></div>${expl(x)}</div>`;
-function flipper(){const fc=$('fc');const t=()=>fc.classList.toggle('on');fc.onclick=t;fc.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();t()}}}
+function flipper(){const fc=$('fc');const t=()=>{if(fc.classList.contains('anim'))return;fc.classList.add('anim');setTimeout(()=>fc.classList.toggle('on'),200);setTimeout(()=>fc.classList.remove('anim'),420)};fc.onclick=t;fc.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();t()}}}
 
 /* ---------- Hör-Check: nach 5x gewusst -> 3x richtig hören (verteilt) ---------- */
 let inAudio=false,hvoice=null;
@@ -880,7 +881,7 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=18;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=19;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAct>15*60e3)checkUpd()});
 $('tontest').onclick=()=>{const was=mute;if(mute){mute=false}unlockAudio();play([[523,0,.2],[659,.2,.2],[784,.4,.4]],'triangle',.2);
