@@ -192,8 +192,19 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
 .wi b{font-size:13px;border-radius:999px;padding:2px 10px;background:var(--line)}
 .wi b.buy{background:#2f6bff;color:#fff}.wi b.on{background:#7c3aed;color:#fff}.wi b.lk{background:var(--soft);color:var(--mut)}
 @media(max-width:600px){.map{gap:30px 2px;padding:62px 4px 14px}}
-</style>
-<body>
+
+
+.rideov{position:fixed;inset:0;z-index:60;overflow:hidden;background:rgba(40,20,110,.35)}
+.rideov .rtx{position:absolute;left:50%;top:12%;transform:translateX(-50%);background:#fff;color:#4c1d95;font:900 clamp(20px,4.5vw,32px) Nunito,sans-serif;padding:12px 22px;border-radius:22px;box-shadow:0 6px 0 #7c3aed;text-align:center;max-width:90vw}
+.rideov img{position:absolute;width:clamp(160px,32vw,280px);height:auto}
+.rideov.drive img{bottom:12%;left:0;animation:rdrive 4.6s ease-in-out forwards}
+.rideov.fly img{bottom:0;left:0;animation:rfly 4.6s ease-in-out forwards}
+.rideov.sail img{bottom:10%;left:0;animation:rsail 4.6s ease-in-out forwards}
+.rideov .wave{position:absolute;left:0;right:0;bottom:0;height:16%;background:linear-gradient(#60a5fa,#2f6bff);border-radius:50% 50% 0 0/20px 20px 0 0}
+@keyframes rdrive{0%{transform:translateX(-110%)}40%{transform:translateX(35vw) rotate(-3deg)}50%{transform:translateX(38vw) translateY(-14px)}60%{transform:translateX(41vw)}100%{transform:translateX(110vw)}}
+@keyframes rfly{0%{transform:translate(-110%,10vh)}35%{transform:translate(30vw,-25vh) rotate(-6deg)}55%{transform:translate(45vw,-35vh) rotate(4deg)}100%{transform:translate(110vw,-110vh) rotate(-8deg)}}
+@keyframes rsail{0%{transform:translateX(-110%)}20%{transform:translateX(10vw) rotate(4deg)}40%{transform:translateX(30vw) rotate(-4deg)}60%{transform:translateX(50vw) rotate(4deg)}80%{transform:translateX(75vw) rotate(-4deg)}100%{transform:translateX(110vw)}}
+</style><body>
 <canvas id="fx" aria-hidden="true"></canvas><div id="dance" aria-live="polite" hidden><div class="dbox"><img id="dimg" src="img/capy_dance.webp" alt="Capy tanzt"><div class="dtx" id="dtx"></div></div></div><div hidden><img src="img/capy_jump.webp" alt=""><img src="img/capy_think.webp" alt=""><img src="img/capy_thumb.webp" alt=""></div>
 <header class="hd"><div class="hin">
   <img class="owl" id="owl" src="img/capy.webp" alt="Capy, das Capybara">
@@ -247,7 +258,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 3 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 4 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -422,7 +433,7 @@ function goldDone(){const d=plan.day;plan.gold[today()]=1;d.gOn=0;stars+=10;save
   const ds=goldDays(),dd=ds.length,wk=Math.ceil(dd/7),wd=ds.slice((wk-1)*7,wk*7);
   if(dd%7===0&&wd.length===7&&wd.every(t=>plan.gold[t])&&!(plan.chW||[]).includes(wk)){plan.chW=(plan.chW||[]).concat(wk);
     const o=VEH.find(o=>!owned.includes(o.id));if(o){owned.push(o.id);ride=o.id;save();stat();
-      SFX.day();overlay('img/capy_jump.webp',`Schatztruhe! 7 goldene Tage! Darin ist ein neues Fahrzeug für Capy: ${o.n}! 🎉`,4200,SFX.dance);setTimeout(()=>outfitDance(o),4400)}}
+      SFX.day();overlay('img/capy_jump.webp',`Schatztruhe! 7 goldene Tage! Darin ist ein neues Fahrzeug für Capy: ${o.n}! 🎉`,4200,SFX.dance);setTimeout(()=>{rideAnim(o,`Juhu! Capy fährt mit: ${o.n}! 🎉`);drawMap()},4400)}}
   else{SFX.streak();confetti(260);dance('Goldener Tag! ⭐ +10 Bonus-Sterne!',4000)}
   say('Goldene Runde geschafft! +10 ⭐','jump');heute()}
 function quiz(x,ph,pool,done){
@@ -484,6 +495,13 @@ const OUT=[
  {id:'regenbogen',n:'Regenbogen-Umhang',sp:1,p:450,img:'capy_regenbogen'}];
 const VEH=[['moto','Motorrad'],['rakete','Rakete'],['rennauto','Rennauto'],['ballon','Heissluftballon'],['velo','Velo'],['boot','Segelboot'],['heli','Helikopter'],['zug','Dampflok'],['skate','Skateboard'],['uboot','U-Boot'],['flugzeug','Flugzeug'],['teppich','Fliegender Teppich']].map(([id,n])=>({id:'v_'+id,n,img:'veh_'+id,veh:1}));
 let ride='';
+const VKIND={rakete:'fly',flugzeug:'fly',heli:'fly',ballon:'fly',teppich:'fly',boot:'sail',uboot:'sail'};
+function rideAnim(v,txt){const k=VKIND[v.id.slice(2)]||'drive',T=4600;let el=$('rideov');if(!el){el=document.createElement('div');el.id='rideov';document.body.appendChild(el)}
+  el.className='rideov '+k;el.innerHTML=`<div class="rtx">${esc(txt||(k==='fly'?`Huiii! Capy fliegt: ${v.n}! ✈️`:k==='sail'?`Ahoi! Capy segelt: ${v.n}! ⛵`:`Brumm brumm! Capy fährt: ${v.n}! 🏁`))}</div>${k==='sail'?'<div class="wave"></div>':''}<img src="img/${v.img}.webp" alt="${esc(v.n)}">`;el.hidden=false;
+  if(k==='fly'){play([[220,0,1.2],[330,.9,1.2],[440,1.8,1.2],[660,2.7,1.4]],'sawtooth',.05);play([[880,3.2,.15],[1175,3.4,.15],[1568,3.6,.4]],'sine',.12)}
+  else if(k==='sail'){play([[392,0,.4],[494,.5,.4],[587,1,.4],[494,1.5,.4],[392,2,.4],[494,2.5,.4],[587,3,.8]],'sine',.13);play([[110,0,3.8]],'triangle',.08)}
+  else{const n=[];for(let i=0;i<16;i++)n.push([70+i*9,i*.22,.2]);play(n,'sawtooth',.06);play([[660,3.6,.15],[660,3.85,.3]],'square',.05)}
+  confetti(220);clearTimeout(rideAnim.t);const end=()=>{el.hidden=true;el.innerHTML=''};rideAnim.t=setTimeout(end,T);el.onclick=end}
 const WGR=[['💰 Günstig (bis 50 ⭐)',o=>!o.x&&!o.isl&&o.p<=50],['⭐ Mittel (60–200 ⭐)',o=>!o.x&&o.p>50&&o.p<=200],['💎 Teuer (ab 220 ⭐)',o=>!o.x&&!o.sp&&o.p>200],['🎄 Weihnachten',o=>o.x],['🗺️ Geschenke auf dem Weg (alle 7 Tage)',o=>o.isl],['✨ Spezial-Outfits',o=>o.sp]];
 const LV=[[0,'Baby-Capy','🍼'],[25,'Kleines Capy','🌱'],[75,'Schul-Capy','🎒'],[150,'Lese-Capy','📚'],[300,'Wörter-Capy','💬'],[500,'Super-Capy','⭐'],[750,'Schlau-Capy','🧠'],[1000,'Profi-Capy','🎓'],[1300,'Königs-Capy','👑']];
 const avail=()=>stars-spent;
@@ -521,7 +539,7 @@ function drawWard(){const a=avail();
    +`<h3 class="wh wshop">🛍️ Laden – neue Sachen</h3>`+WGR.map(([h,f])=>{const L=OUT.filter(o=>f(o)&&!hasO(o)).sort((x,y)=>(x.isl||0)-(y.isl||0));return L.length?`<h3 class="wh">${h}</h3>`+L.map(card).join(''):''}).join('');
   $('ward').querySelectorAll('.wi[data-v]').forEach(b=>b.onclick=()=>{const v=VEH.find(o=>o.id===b.dataset.v);
     if(!owned.includes(v.id)){say('Ein Geheimnis! 7 goldene Tage in einer Woche öffnen die Schatztruhe. ⭐','think');return}
-    ride=ride===v.id?'':v.id;save();drawWard();drawMap();if(ride){say(`Brumm brumm! Ich fahre mit: ${v.n}!`,'jump');outfitDance(v)}else say('Ich laufe wieder zu Fuss!','')});
+    ride=ride===v.id?'':v.id;save();drawWard();drawMap();if(ride){say(`Brumm brumm! Ich fahre mit: ${v.n}!`,'jump');rideAnim(v)}else say('Ich laufe wieder zu Fuss!','')});
   $('ward').querySelectorAll('.wi[data-o]').forEach(b=>b.onclick=()=>{const o=OUT.find(o=>o.id===b.dataset.o);const has=!o.p&&!o.isl||owned.includes(o.id)||(o.isl&&daysDone()>=o.isl);
     if(has){wear=o.id;save();setCapy();say(o.id?`Wie sehe ich aus? 😍`:'Wieder ganz normal!','');drawWard();outfitDance(o);return}
     if(o.p&&avail()>=o.p){spent+=o.p;owned.push(o.id);wear=o.id;save();setCapy();say(`Danke für ${o.n}! 😍`,'');stat();drawWard();outfitDance(o);return}
