@@ -263,7 +263,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 14 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 15 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -529,7 +529,7 @@ function rideAnim(v,txt){const k=VKIND[v.id.slice(2)]||'drive',T=4600;let el=$('
   else{const n=[];for(let i=0;i<16;i++)n.push([70+i*9,i*.22,.2]);play(n,'sawtooth',.06);play([[660,3.6,.15],[660,3.85,.3]],'square',.05)}
   confetti(220);clearTimeout(rideAnim.t);const end=()=>{el.hidden=true;el.innerHTML=''};rideAnim.t=setTimeout(end,T);el.onclick=end}
 const WGR=[['💰 Günstig (bis 50 ⭐)',o=>!o.x&&!o.isl&&o.p<=50],['⭐ Mittel (60–200 ⭐)',o=>!o.x&&o.p>50&&o.p<=200],['💎 Teuer (ab 220 ⭐)',o=>!o.x&&!o.sp&&o.p>200],['🎄 Weihnachten',o=>o.x],['🗺️ Geschenke auf dem Weg (alle 7 Tage)',o=>o.isl],['✨ Spezial-Outfits',o=>o.sp]];
-const LV=[[0,'Baby-Capy','🍼'],[25,'Kleines Capy','🌱'],[75,'Schul-Capy','🎒'],[150,'Lese-Capy','📚'],[300,'Wörter-Capy','💬'],[500,'Super-Capy','⭐'],[750,'Schlau-Capy','🧠'],[1000,'Profi-Capy','🎓'],[1300,'Königs-Capy','👑']];
+const LV=[[0,'Wörter-Ei','🥚'],[25,'Capy-Baby','🍼'],[75,'Wörter-Spross','🌱'],[150,'Entdeckerin','🎒'],[300,'Forscherin','🔍'],[500,'Abenteurerin','🧭'],[750,'Wörter-Star','⭐'],[1000,'Wörter-Heldin','🦸'],[1300,'Wörter-Königin','👑']];
 const avail=()=>stars-spent;
 const sitzt=()=>ALL.filter(x=>lvl(x)>=3).length;
 const lvIdx=()=>{const k=sitzt();let i=0;LV.forEach((l,j)=>{if(k>=l[0])i=j});return i};
@@ -811,7 +811,7 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=14;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=15;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAct>15*60e3)checkUpd()});
 $('tontest').onclick=()=>{const was=mute;if(mute){mute=false}unlockAudio();play([[523,0,.2],[659,.2,.2],[784,.4,.4]],'triangle',.2);
