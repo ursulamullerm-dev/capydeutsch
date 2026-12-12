@@ -208,6 +208,21 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
 .ring.gold{background:conic-gradient(#f59e0b calc(var(--p)*1%),#fde68a55 0)}.ring.gold b{color:#b45309}
 .stop.gring{z-index:2}.stop.gring::before{content:'';position:absolute;inset:-11px;border-radius:50%;background:conic-gradient(#f59e0b calc(var(--p,0)*1%),#ddd6fe 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));z-index:-1}
 .pct.gp{color:#b45309}
+.room{max-width:640px;margin:10px auto}
+.rtabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px}
+.rtab{border:0;border-radius:999px;padding:8px 12px;font:800 14px Nunito,sans-serif;background:var(--soft);color:#4c1d95;cursor:pointer}.rtab.on{background:#7c3aed;color:#fff}.rtab small{opacity:.75}
+.rscene{position:relative;aspect-ratio:16/11;border-radius:24px;overflow:hidden;box-shadow:0 6px 0 #c4b5fd}
+.rscene .wall{position:absolute;left:0;right:0;top:0;height:62%;background:repeating-linear-gradient(90deg,#e0e7ff 0 28px,#ede9fe 28px 56px)}
+.rscene .floor{position:absolute;left:0;right:0;bottom:0;height:38%;background:repeating-linear-gradient(90deg,#c4a17a 0 40px,#b8956d 40px 42px);border-top:6px solid #a78bfa}
+.room-kitchen .wall{background:linear-gradient(#dbeafe 0 0) ,repeating-conic-gradient(#e0f2fe 0 25%,#fff 0 50%) 0 0/36px 36px}.room-kitchen .floor{background:repeating-conic-gradient(#c7d2fe 0 25%,#eef2ff 0 50%) 0 0/48px 48px;border-top-color:#60a5fa}
+.room-garden .wall{background:linear-gradient(#93c5fd,#dbeafe)}.room-garden .floor{height:45%;background:linear-gradient(#86efac,#4ade80);border-top:0}
+.room-bath .wall{background:repeating-conic-gradient(#bfdbfe 0 25%,#dbeafe 0 50%) 0 0/40px 40px}.room-bath .floor{background:repeating-conic-gradient(#ddd6fe 0 25%,#f5f3ff 0 50%) 0 0/44px 44px;border-top-color:#818cf8}
+.room-play .wall{background:radial-gradient(circle at 20% 30%,#fff 0 3px,transparent 4px) 0 0/40px 40px,#ddd6fe}.room-play .floor{background:repeating-linear-gradient(90deg,#a5b4fc 0 40px,#c7d2fe 40px 80px);border-top-color:#7c3aed}
+.rscene .hi{position:absolute;height:auto;filter:drop-shadow(0 4px 2px rgba(0,0,0,.15))}
+.rscene .h-teppich{z-index:1;filter:none}.rscene .h-bett,.rscene .h-sessel,.rscene .h-pflanze,.rscene .h-regal,.rscene .h-lampe,.rscene .h-deko{z-index:2}
+.rscene .hcapy{position:absolute;left:43%;bottom:6%;width:17%;z-index:3;filter:drop-shadow(0 4px 2px rgba(0,0,0,.2))}
+.rscene .hempty{position:absolute;left:50%;top:30%;transform:translateX(-50%);background:#fff;color:#4c1d95;font:800 15px Nunito,sans-serif;padding:8px 14px;border-radius:16px;z-index:4;text-align:center}
+.hshop{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
 </style><body>
 <canvas id="fx" aria-hidden="true"></canvas><div id="dance" aria-live="polite" hidden><div class="dbox"><img id="dimg" src="img/capy_dance.webp" alt="Capy tanzt"><div class="dtx" id="dtx"></div></div></div><div hidden><img src="img/capy_jump.webp" alt=""><img src="img/capy_think.webp" alt=""><img src="img/capy_thumb.webp" alt=""></div>
 <header class="hd"><div class="hin">
@@ -234,6 +249,12 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <h2 id="mh">🗺️ Meine Wörter-Reise</h2>
     <p class="hint">Jeder Punkt ist ein Tag. Mach deine Tagesaufgabe und Capy läuft einen Schritt weiter. Alle 7 Tage wartet eine Überraschung! 🎉 Der Kreis um deinen Punkt füllt sich, während du heute lernst. Wiederholen bringt Bonus-Sterne! ⭐</p>
     <div class="gesamt" id="gesamt"></div><div class="map" id="map"></div><div class="row"><button class="btn pk" id="mapmore"></button></div>
+  </section>
+  <section class="album" aria-labelledby="hh">
+    <h2 id="hh">🏠 Capys Haus</h2>
+    <p class="hint" id="hhint"></p>
+    <div class="room" id="room"></div>
+    <div class="hshop" id="hshop"></div>
   </section>
   <section class="album" aria-labelledby="kh">
     <h2 id="kh">👕 Capys Kleiderschrank</h2>
@@ -263,7 +284,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 15 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 16 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -279,9 +300,9 @@ const KEY='ellie-wortschatz-v2';
 const DAYS=84;
 let known={},sel='L1',stars=0,streak=0,mute=false,doneT={},spent=0,owned=[],wear='',lvlSeen=0,rs={},hc={},hturn=0,plan={start:null,pp:0,day:null,done:{},gold:{},chest:0};
 let T0=0;
-function applyState(s){known=s.known||{};if(s.sel)sel=s.sel;stars=s.stars||0;mute=!!s.mute;doneT=s.doneT||{};spent=s.spent||0;owned=s.owned||[];wear=s.wear||'';lvlSeen=s.lvlSeen||0;rs=s.rs||{};hc=s.hc||{};ride=s.ride||'';rv=s.rv||{};plan=Object.assign({start:null,pp:0,day:null,done:{},gold:{},chest:0},s.plan||{});T0=s.t||0}
+function applyState(s){known=s.known||{};if(s.sel)sel=s.sel;stars=s.stars||0;mute=!!s.mute;doneT=s.doneT||{};spent=s.spent||0;owned=s.owned||[];wear=s.wear||'';lvlSeen=s.lvlSeen||0;rs=s.rs||{};hc=s.hc||{};ride=s.ride||'';rv=s.rv||{};house=Object.assign({spent:0,own:[],sel:{}},s.house||{});plan=Object.assign({start:null,pp:0,day:null,done:{},gold:{},chest:0},s.plan||{});T0=s.t||0}
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)applyState(s)}catch(e){}
-const snapshot=()=>({rv,ride,known,sel,stars,mute,doneT,plan,spent,owned,wear,lvlSeen,rs,hc,t:T0});
+const snapshot=()=>({house,rv,ride,known,sel,stars,mute,doneT,plan,spent,owned,wear,lvlSeen,rs,hc,t:T0});
 const score=s=>Object.keys((s.plan||{}).done||{}).length*1e6+((s.plan||{}).pp||0)*1e3+(s.stars||0);
 let cdoc=null,cTimer=0,cState='wait';
 let idb=null;try{const rq=indexedDB.open('capydeutsch',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('s');rq.onsuccess=()=>{idb=rq.result;
@@ -350,8 +371,8 @@ let danceT=0;function dance(t,ms=3800){const el=$('dance');$('dimg').src=wear?ou
 let capyT=0;function say(t,pose){$('say').textContent=t;const o=$('owl');o.src=wear?outImg():'img/capy'+(pose?'_'+pose:'')+'.webp';o.classList.remove('hop');void o.getBoundingClientRect();o.classList.add('hop');clearTimeout(capyT);if(pose)capyT=setTimeout(()=>{o.src=outImg()},2200)}
 
 /* stickers: first 28 cost 15 stars each, then 40 each */
-const gotN=s=>Math.min(STICK.length,s<=420?Math.floor(s/15):28+Math.floor((s-420)/40));
-const needNext=s=>s<420?15-s%15:40-(s-420)%40;
+const stN=s=>s<=255?Math.floor(s/15):17+Math.floor((s-255)/40);const gotN=s=>Math.min(STICK.length,stN(s));
+const needNext=s=>s<255?15-s%15:40-(s-255)%40;
 function checkTopic(){let hit=false;T.forEach(t=>{const L=TM[t.id].list;if(!doneT[t.id]&&L.filter(x=>lvl(x)>=3).length>=Math.ceil(L.length*.8)){doneT[t.id]=1;save();islandDone(t);hit=true}});return hit}
 function bump(x,d){const before=lvl(x);known[x.id]=Math.max(0,Math.min(5,before+d));
   if(d>0&&!inAudio){const h=hc[x.id]||(hc[x.id]={k:0,a:0});if(!h.ok&&h.k<5){h.k++;if(h.k===5){h.a=0;h.t=hturn}}}
@@ -520,7 +541,48 @@ const OUT=[
  {id:'detektiv',n:'Detektiv',sp:1,p:380,img:'capy_detektiv'},
  {id:'regenbogen',n:'Regenbogen-Umhang',sp:1,p:450,img:'capy_regenbogen'}];
 const VEH=[['moto','Motorrad'],['rakete','Rakete'],['rennauto','Rennauto'],['ballon','Heissluftballon'],['velo','Velo'],['boot','Segelboot'],['heli','Helikopter'],['zug','Dampflok'],['skate','Skateboard'],['uboot','U-Boot'],['flugzeug','Flugzeug'],['teppich','Fliegender Teppich']].map(([id,n])=>({id:'v_'+id,n,img:'veh_'+id,veh:1}));
-let ride='',rv={};
+let ride='',rv={},house={spent:0,own:[],sel:{}};
+const HS=[['fenster','🪟 Fenster',[['Sonnige Hügel',2],['Winternacht',3],['Meerblick',5]]],
+ ['bild','🖼️ Bild',[['Capy-Familie',2],['Schweizer Berge',3],['Planeten',5]]],
+ ['bett','🛏️ Bett',[['Holzbett',2],['Prinzessinnenbett',4],['Raketenbett',5]]],
+ ['teppich','🟣 Teppich',[['Streifen',2],['Flauschig',3],['Regenbogen',4]]],
+ ['lampe','💡 Lampe',[['Nachttischlampe',2],['Sternlampe',3],['Mondlampe',5]]],
+ ['regal','📚 Regal',[['Holzregal',2],['Spielzeugregal',4],['Baumregal',5]]],
+ ['sessel','🛋️ Sessel',[['Blauer Sessel',2],['Sitzsack',3],['Sofa',5]]],
+ ['pflanze','🪴 Pflanze',[['Kaktus',2],['Monstera',3],['Blumen',4]]],
+ ['deko','✨ Extra',[['Aquarium',3],['Spielkiste',4],['Discokugel',5]]]];
+const HPOS={fenster:'left:6%;top:6%;width:21%',bild:'left:38%;top:9%;width:17%',bett:'left:2%;bottom:7%;width:33%',teppich:'left:32%;bottom:2%;width:36%',
+ lampe:'left:33%;bottom:24%;width:9%',regal:'right:3%;bottom:30%;width:19%',sessel:'right:21%;bottom:9%;width:19%',pflanze:'right:2%;bottom:3%;width:12%',
+ deko1:'left:55%;bottom:30%;width:13%',deko2:'left:60%;bottom:30%;width:15%',deko3:'left:62%;top:0;width:10%'};
+const ROOMS=[['zimmer','🛏️ Schlafzimmer','room-bed'],['kueche','🍳 Küche','room-kitchen'],['garten','🌳 Garten','room-garden'],['bad','🛁 Bad','room-bath'],['spiel','🎵 Spielzimmer','room-play']];
+const RI={kueche:[['Kühlschrank',4,'left:2%;bottom:20%;width:17%'],['Herd',4,'left:19%;bottom:20%;width:17%'],['Spülbecken',3,'left:36%;bottom:20%;width:17%'],['Tisch',4,'left:52%;bottom:4%;width:26%'],['Stühle',3,'left:74%;bottom:4%;width:22%'],['Obstschale',2,'left:59%;bottom:24%;width:11%'],['Wanduhr',2,'left:58%;top:6%;width:10%'],['Pfannen',3,'left:20%;top:4%;width:18%'],['Keksdose',2,'left:42%;bottom:50%;width:8%'],['Torte',5,'left:64%;bottom:25%;width:10%'],['Toaster',2,'left:4%;bottom:52%;width:9%'],['Melonen',3,'right:3%;top:30%;width:12%']],
+ garten:[['Apfelbaum',5,'left:1%;bottom:14%;width:28%'],['Zaun',2,'left:28%;bottom:34%;width:30%'],['Tulpenbeet',3,'left:58%;bottom:30%;width:20%'],['Teich',4,'left:30%;bottom:3%;width:24%'],['Schaukel',4,'right:2%;bottom:26%;width:22%'],['Rutsche',4,'right:22%;bottom:6%;width:20%'],['Sandkasten',3,'left:4%;bottom:2%;width:20%'],['Bank',3,'left:56%;bottom:4%;width:17%'],['Vogelhaus',2,'left:24%;top:4%;width:10%'],['Hängematte',5,'left:38%;top:30%;width:24%'],['Gartenzwerg',2,'right:2%;bottom:2%;width:8%'],['Trampolin',5,'left:62%;bottom:14%;width:15%']],
+ bad:[['Badewanne',5,'left:2%;bottom:6%;width:32%'],['Spiegel',2,'left:42%;top:5%;width:14%'],['Lavabo',3,'left:40%;bottom:18%;width:18%'],['Handtücher',2,'left:62%;top:10%;width:12%'],['Gummiente',2,'left:14%;bottom:30%;width:7%'],['Badematte',2,'left:36%;bottom:2%;width:22%'],['Zahnbecher',2,'left:53%;bottom:41%;width:5%'],['Wäschekorb',3,'right:22%;bottom:4%;width:13%'],['Shampoo-Regal',3,'left:4%;top:8%;width:16%'],['Farn',2,'right:3%;bottom:4%;width:13%'],['Seifenblasen',4,'left:22%;top:8%;width:11%'],['Heisse Quelle',5,'right:2%;bottom:30%;width:24%']],
+ spiel:[['Klavier',5,'left:2%;bottom:10%;width:24%'],['Schlagzeug',5,'left:26%;bottom:6%;width:20%'],['Gitarre',3,'left:46%;bottom:20%;width:9%'],['Staffelei',3,'right:24%;bottom:14%;width:15%'],['Wandtafel',3,'left:30%;top:5%;width:22%'],['Globus',2,'left:58%;bottom:44%;width:9%'],['Teleskop',4,'right:2%;bottom:30%;width:14%'],['Schaukelpferd',3,'left:56%;bottom:4%;width:16%'],['Bauklötze',2,'right:16%;bottom:2%;width:9%'],['Puppenhaus',4,'right:2%;bottom:2%;width:14%'],['Basketballkorb',3,'left:4%;top:4%;width:13%'],['Gaming-Sitzsack',4,'left:14%;bottom:2%;width:14%']]};
+let hroom='zimmer';
+const coinsAll=()=>stN(stars);
+const coins=()=>coinsAll()-(house.spent||0);
+function houseItems(){const L=[];HS.forEach(([k,n,vs])=>vs.forEach(([nm,p],i)=>L.push({r:'zimmer',id:k+(i+1),k,v:i+1,nm,p,g:n})));
+  Object.entries(RI).forEach(([r,its])=>its.forEach(([nm,p,pos],i)=>L.push({r,id:r+(i+1),nm,p,pos})));return L}
+function drawHouse(){const el=$('room');if(!el)return;const c=coins(),ALLH=houseItems(),tot=ALLH.length;
+  $('hhint').innerHTML=`Jeder neue Sticker bringt dir auch eine <b>🏷️ Sticker-Münze</b>. Damit kaufst du Sachen für Capys Haus. Deine Sticker im Album bleiben! Du hast <b>${c} 🏷️</b> · ${house.own.length} von ${tot} Sachen gekauft.`;
+  const rm=ROOMS.find(r=>r[0]===hroom);
+  let h=`<div class="rtabs">${ROOMS.map(([id,n])=>`<button class="rtab${id===hroom?' on':''}" data-r="${id}">${n} <small>${ALLH.filter(x=>x.r===id&&house.own.includes(x.id)).length}/${ALLH.filter(x=>x.r===id).length}</small></button>`).join('')}</div><div class="rscene ${rm[2]}"><div class="wall"></div><div class="floor"></div>`;
+  if(hroom==='zimmer')HS.forEach(([k])=>{const v=house.sel[k];if(!v)return;const pos=k==='deko'?HPOS['deko'+v]:HPOS[k];h+=`<img class="hi h-${k}" src="img/h_${k}${v}.webp" alt="" style="${pos}">`});
+  else ALLH.filter(x=>x.r===hroom&&house.own.includes(x.id)&&house.sel[x.id]!==0).forEach(x=>{h+=`<img class="hi" src="img/h_${x.id}.webp" alt="" style="${x.pos};z-index:2">`});
+  h+=`<img class="hcapy" src="${outImg()}" alt="Capy">`;if(!ALLH.some(x=>x.r===hroom&&house.own.includes(x.id)))h+=`<div class="hempty">Hier ist noch alles leer. Kauf das erste Ding! 👇</div>`;
+  el.innerHTML=h+'</div>';
+  el.querySelectorAll('.rtab').forEach(b=>b.onclick=()=>{hroom=b.dataset.r;drawHouse()});
+  const items=ALLH.filter(x=>x.r===hroom);let sh='';
+  if(hroom==='zimmer'){let g='';items.forEach(x=>{if(x.g!==g){g=x.g;sh+=`<h3 class="wh">${g}</h3>`}sh+=card(x)})}else sh=items.map(card).join('');
+  function card(x){const has=house.own.includes(x.id),on=hroom==='zimmer'?house.sel[x.k]===x.v:has&&house.sel[x.id]!==0;
+    return `<button class="wi${on?' on':''}${has?'':' no'}" data-h="${x.id}"><img src="img/h_${x.id}.webp" alt="" loading="lazy"><span>${x.nm}</span>${on?'<b class="on">Im Raum</b>':has?'<b>Hinstellen</b>':`<b class="${c>=x.p?'buy':'lk'}">🏷️ ${x.p}</b>`}</button>`}
+  $('hshop').innerHTML=sh;
+  $('hshop').querySelectorAll('.wi').forEach(b=>b.onclick=()=>{const x=ALLH.find(y=>y.id===b.dataset.h);
+    const place=()=>{if(x.r==='zimmer')house.sel[x.k]=x.v;else house.sel[x.id]=1};
+    if(house.own.includes(x.id)){if(x.r==='zimmer')house.sel[x.k]=house.sel[x.k]===x.v?0:x.v;else house.sel[x.id]=house.sel[x.id]===0?1:0;save();drawHouse();SFX.tick();return}
+    if(coins()>=x.p){house.spent=(house.spent||0)+x.p;house.own.push(x.id);place();save();drawHouse();SFX.sticker();confetti(140);say(`Juhu! ${x.nm} für Capys Haus! 🏠`,'jump');$('room').scrollIntoView({behavior:'smooth',block:'center'});return}
+    say(`Noch ${x.p-coins()} Sticker-Münzen sammeln! 🏷️`,'think')})}
 const VKIND={rakete:'fly',flugzeug:'fly',heli:'fly',ballon:'fly',teppich:'fly',boot:'sail',uboot:'sail'};
 function rideAnim(v,txt){const k=VKIND[v.id.slice(2)]||'drive',T=4600;let el=$('rideov');if(!el){el=document.createElement('div');el.id='rideov';document.body.appendChild(el)}
   el.className='rideov '+k;el.innerHTML=`<div class="rtx">${esc(txt||(k==='fly'?`Huiii! Capy fliegt: ${v.n}! ✈️`:k==='sail'?`Ahoi! Capy segelt: ${v.n}! ⛵`:`Brumm brumm! Capy fährt: ${v.n}! 🏁`))}</div>${k==='sail'?'<div class="wave"></div>':''}<img src="img/${v.img}.webp" alt="${esc(v.n)}">`;el.hidden=false;
@@ -684,7 +746,7 @@ function stat(){
   $('topic').textContent=mode==='heute'?'':`${c?c.n+' · '+c.s:''} · ${k} von ${L.length} Wörtern sitzen ★`;
   $('prog').innerHTML=T.map(t=>{const W=TM[t.id].list,k=W.filter(x=>lvl(x)>=3).length;
     return `<div><b>${esc(t.n)}</b> <span class="hint">${k}/${W.length}${doneT[t.id]?' 🏆':''}</span><div class="bar"><i style="width:${Math.round(k/W.length*100)}%"></i></div></div>`}).join('');
-  planInfo();todayCard();drawLevel();drawWard();drawMap();
+  planInfo();todayCard();drawLevel();drawWard();drawMap();drawHouse();
 }
 const B=$('board');let mode='karten';
 const none=t=>{B.innerHTML=`<div class="empty">${t}</div>`};
@@ -799,7 +861,7 @@ chips.querySelectorAll('button').forEach(b=>b.onclick=()=>setTopic(b.dataset.t))
 $('snd').onclick=()=>{mute=!mute;save();stat()};
 let armed=false;$('reset').onclick=e=>{const b=e.currentTarget;
   if(!armed){armed=true;b.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{armed=false;b.textContent='Borrar progreso'},3000);return}
-  known={};hc={};rv={};stars=0;streak=0;doneT={};spent=0;owned=[];wear='';lvlSeen=0;plan={start:null,pp:0,day:null,done:{},gold:{},chest:0};buildPlan();save();stat();armed=false;b.textContent='Progreso borrado'};
+  known={};hc={};rv={};house={spent:0,own:[],sel:{}};stars=0;streak=0;doneT={};spent=0;owned=[];wear='';lvlSeen=0;plan={start:null,pp:0,day:null,done:{},gold:{},chest:0};buildPlan();save();stat();armed=false;b.textContent='Progreso borrado'};
 lvlSeen=Math.max(lvlSeen,lvIdx());setCapy();setTopic(sel);
 const inClaude=!!(window.claude&&claude.use);
 function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='on'?'☁️ El avance se guarda también en tu cuenta de Claude: no se pierde al recargar ni al cambiar de aparato.':cState==='wait'?'⏳ Comprobando dónde se guarda el avance…':!inClaude?'💾 El avance se guarda solo en este aparato después de cada respuesta. Para más seguridad, haz una «Guardar copia» de vez en cuando.':'⚠️ Abierto sin cuenta de Claude: el avance solo se guarda en este navegador y el navegador puede borrarlo. Guarda una copia de vez en cuando.';el.className='cloud '+(cState==='off'&&!inClaude?'on':cState)}
@@ -811,7 +873,7 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=15;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=16;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAct>15*60e3)checkUpd()});
 $('tontest').onclick=()=>{const was=mute;if(mute){mute=false}unlockAudio();play([[523,0,.2],[659,.2,.2],[784,.4,.4]],'triangle',.2);
