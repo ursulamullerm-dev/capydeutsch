@@ -184,6 +184,8 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
 .wi{border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:800 14px Nunito,sans-serif}
 .wi img{width:100%;aspect-ratio:1;object-fit:contain}
 .wi.no img{filter:grayscale(.8) opacity(.6)}
+.wi.no[data-v] img{filter:brightness(0) opacity(.3)}
+.walker.ride{width:clamp(80px,16vw,116px)}
 .wh{grid-column:1/-1;margin:10px 0 0;font:900 17px Nunito,sans-serif;color:var(--ink)}
 .wh.wshop{margin-top:22px;padding-top:14px;border-top:3px dashed var(--line)}
 .wi.on{border-color:#7c3aed;background:var(--soft)}
@@ -261,9 +263,9 @@ const KEY='ellie-wortschatz-v2';
 const DAYS=84;
 let known={},sel='L1',stars=0,streak=0,mute=false,doneT={},spent=0,owned=[],wear='',lvlSeen=0,rs={},hc={},hturn=0,plan={start:null,pp:0,day:null,done:{},gold:{},chest:0};
 let T0=0;
-function applyState(s){known=s.known||{};if(s.sel)sel=s.sel;stars=s.stars||0;mute=!!s.mute;doneT=s.doneT||{};spent=s.spent||0;owned=s.owned||[];wear=s.wear||'';lvlSeen=s.lvlSeen||0;rs=s.rs||{};hc=s.hc||{};plan=Object.assign({start:null,pp:0,day:null,done:{},gold:{},chest:0},s.plan||{});T0=s.t||0}
+function applyState(s){known=s.known||{};if(s.sel)sel=s.sel;stars=s.stars||0;mute=!!s.mute;doneT=s.doneT||{};spent=s.spent||0;owned=s.owned||[];wear=s.wear||'';lvlSeen=s.lvlSeen||0;rs=s.rs||{};hc=s.hc||{};ride=s.ride||'';plan=Object.assign({start:null,pp:0,day:null,done:{},gold:{},chest:0},s.plan||{});T0=s.t||0}
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)applyState(s)}catch(e){}
-const snapshot=()=>({known,sel,stars,mute,doneT,plan,spent,owned,wear,lvlSeen,rs,hc,t:T0});
+const snapshot=()=>({ride,known,sel,stars,mute,doneT,plan,spent,owned,wear,lvlSeen,rs,hc,t:T0});
 const score=s=>Object.keys((s.plan||{}).done||{}).length*1e6+((s.plan||{}).pp||0)*1e3+(s.stars||0);
 let cdoc=null,cTimer=0,cState='wait';
 let idb=null;try{const rq=indexedDB.open('capydeutsch',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('s');rq.onsuccess=()=>{idb=rq.result;
@@ -406,7 +408,7 @@ function heute(){ensureDay();todayCard();const d=plan.day;d.fa=d.fa||[];
     goldDone();return}
   todayCard();
   const ds=dayStreak(),gd=!!plan.gold[today()];B.innerHTML=`${steps('fertig')}<div class="big2">🎉 Tagesaufgabe erledigt! 🎉</div><div class="big2" style="font-size:clamp(20px,4vw,28px)">📅 ${ds} Tag${ds===1?'':'e'} hintereinander</div><div class="row">${streakRow()}</div><div class="sub">Du hast heute ${d.n} neue Wörter gelernt${d.r.length?` und ${d.r.length} alte wiederholt`:''}.${d.rb?'<br><b>🔁 Wiederholungs-Bonus: +10 ⭐</b> (und +1 ⭐ extra für jedes wiederholte Wort)':''}<br>Morgen kommen neue Wörter. Bis morgen!</div>
-   <div class="row">${mine.slice(0,12).map(x=>pic(x,'s')).join('')}</div>${gd?'<div class="goldok">⭐ Goldener Tag! Dein Punkt auf dem Weg ist heute golden.</div>':`<div class="goldbox"><b>⭐ Goldene Runde</b><br>Wiederhole noch ${GN} alte Wörter (ca. 10 Minuten): Dein Punkt auf dem Weg wird golden und du bekommst Bonus-Sterne! 7 goldene Tage in einer Woche = Schatztruhe mit einem geheimen Outfit für Capy 🎁<div class="row"><button class="btn go" id="gold">⭐ Goldene Runde starten</button></div></div>`}
+   <div class="row">${mine.slice(0,12).map(x=>pic(x,'s')).join('')}</div>${gd?'<div class="goldok">⭐ Goldener Tag! Dein Punkt auf dem Weg ist heute golden.</div>':`<div class="goldbox"><b>⭐ Goldene Runde</b><br>Wiederhole noch ${GN} alte Wörter (ca. 10 Minuten): Dein Punkt auf dem Weg wird golden und du bekommst Bonus-Sterne! 7 goldene Tage in einer Woche = Schatztruhe mit einem Fahrzeug für Capy 🏍️🚀<div class="row"><button class="btn go" id="gold">⭐ Goldene Runde starten</button></div></div>`}
    <div class="row"><button class="btn pk" id="more">Weiter spielen mit den Wörtern von heute</button></div>`;
   $('more').onclick=()=>{setTopic('today',true);go('karten')};
   if(!gd)$('gold').onclick=()=>{const seen=PLAN.slice(0,plan.pp).map(i=>ALL[i]);
@@ -419,8 +421,8 @@ function goldDays(){return Object.keys(plan.done).sort()}
 function goldDone(){const d=plan.day;plan.gold[today()]=1;d.gOn=0;stars+=10;save();stat();
   const ds=goldDays(),dd=ds.length,wk=Math.ceil(dd/7),wd=ds.slice((wk-1)*7,wk*7);
   if(dd%7===0&&wd.length===7&&wd.every(t=>plan.gold[t])&&!(plan.chW||[]).includes(wk)){plan.chW=(plan.chW||[]).concat(wk);
-    const o=OUT.find(o=>o.ex&&!owned.includes(o.id));if(o){owned.push(o.id);wear=o.id;save();setCapy();stat();
-      SFX.day();overlay('img/capy_jump.webp',`Schatztruhe! 7 goldene Tage! Darin ist ein geheimes Outfit: ${o.n}!`,4200,SFX.dance);setTimeout(()=>outfitDance(o),4400)}}
+    const o=VEH.find(o=>!owned.includes(o.id));if(o){owned.push(o.id);ride=o.id;save();stat();
+      SFX.day();overlay('img/capy_jump.webp',`Schatztruhe! 7 goldene Tage! Darin ist ein neues Fahrzeug für Capy: ${o.n}! 🎉`,4200,SFX.dance);setTimeout(()=>outfitDance(o),4400)}}
   else{SFX.streak();confetti(260);dance('Goldener Tag! ⭐ +10 Bonus-Sterne!',4000)}
   say('Goldene Runde geschafft! +10 ⭐','jump');heute()}
 function quiz(x,ph,pool,done){
@@ -471,16 +473,18 @@ const OUT=[
  {id:'fee',n:'Fee',isl:70,img:'capy_fee'},
  {id:'rock',n:'Rockstar',isl:77,img:'capy_rock'},
  {id:'abschluss',n:'Abschluss-Hut',isl:84,img:'capy_abschluss'},
- {id:'schatz',n:'Schatzsucher',ex:1,img:'capy_schatz'},
- {id:'ballett',n:'Ballerina',ex:1,img:'capy_ballett'},
- {id:'fussball',n:'Fussballstar',ex:1,img:'capy_fussball'},
- {id:'cowboy',n:'Cowboy',ex:1,img:'capy_cowboy'},
- {id:'koch',n:'Koch',ex:1,img:'capy_koch'},
- {id:'ninja',n:'Ninja',ex:1,img:'capy_ninja'},
- {id:'meer',n:'Meerjungfrau',ex:1,img:'capy_meer'},
- {id:'detektiv',n:'Detektiv',ex:1,img:'capy_detektiv'},
- {id:'regenbogen',n:'Regenbogen-Umhang',ex:1,img:'capy_regenbogen'}];
-const WGR=[['💰 Günstig (bis 50 ⭐)',o=>!o.x&&!o.isl&&o.p<=50],['⭐ Mittel (60–200 ⭐)',o=>!o.x&&o.p>50&&o.p<=200],['💎 Teuer (ab 220 ⭐)',o=>!o.x&&o.p>200],['🎄 Weihnachten',o=>o.x],['🗺️ Geschenke auf dem Weg (alle 7 Tage)',o=>o.isl],['🎁 Schatztruhe (7 goldene Tage in einer Woche)',o=>o.ex]];
+ {id:'schatz',n:'Schatzsucher',sp:1,p:240,img:'capy_schatz'},
+ {id:'ballett',n:'Ballerina',sp:1,p:240,img:'capy_ballett'},
+ {id:'fussball',n:'Fussballstar',sp:1,p:240,img:'capy_fussball'},
+ {id:'cowboy',n:'Cowboy',sp:1,p:280,img:'capy_cowboy'},
+ {id:'koch',n:'Koch',sp:1,p:280,img:'capy_koch'},
+ {id:'ninja',n:'Ninja',sp:1,p:320,img:'capy_ninja'},
+ {id:'meer',n:'Meerjungfrau',sp:1,p:320,img:'capy_meer'},
+ {id:'detektiv',n:'Detektiv',sp:1,p:380,img:'capy_detektiv'},
+ {id:'regenbogen',n:'Regenbogen-Umhang',sp:1,p:450,img:'capy_regenbogen'}];
+const VEH=[['moto','Motorrad'],['rakete','Rakete'],['rennauto','Rennauto'],['ballon','Heissluftballon'],['velo','Velo'],['boot','Segelboot'],['heli','Helikopter'],['zug','Dampflok'],['skate','Skateboard'],['uboot','U-Boot'],['flugzeug','Flugzeug'],['teppich','Fliegender Teppich']].map(([id,n])=>({id:'v_'+id,n,img:'veh_'+id,veh:1}));
+let ride='';
+const WGR=[['💰 Günstig (bis 50 ⭐)',o=>!o.x&&!o.isl&&o.p<=50],['⭐ Mittel (60–200 ⭐)',o=>!o.x&&o.p>50&&o.p<=200],['💎 Teuer (ab 220 ⭐)',o=>!o.x&&!o.sp&&o.p>200],['🎄 Weihnachten',o=>o.x],['🗺️ Geschenke auf dem Weg (alle 7 Tage)',o=>o.isl],['✨ Spezial-Outfits',o=>o.sp]];
 const LV=[[0,'Baby-Capy','🍼'],[25,'Kleines Capy','🌱'],[75,'Schul-Capy','🎒'],[150,'Lese-Capy','📚'],[300,'Wörter-Capy','💬'],[500,'Super-Capy','⭐'],[750,'Schlau-Capy','🧠'],[1000,'Profi-Capy','🎓'],[1300,'Königs-Capy','👑']];
 const avail=()=>stars-spent;
 const sitzt=()=>ALL.filter(x=>lvl(x)>=3).length;
@@ -508,16 +512,20 @@ function drawLevel(){const i=lvIdx(),l=LV[i],nx=LV[i+1],k=sitzt();
   $('lv').innerHTML=`${l[2]} Level ${i+1} · ${l[1]}${nx?` <span class="lvb"><i style="width:${Math.round((k-l[0])/(nx[0]-l[0])*100)}%"></i></span> <small>noch ${nx[0]-k} Wörter</small>`:''}`}
 function drawWard(){const a=avail();
   $('khint').textContent=`Du hast ${a} Sterne zum Ausgeben. Kauf Capy neue Sachen und such aus, was Capy anzieht! Was du gekauft oder gewonnen hast, bleibt in deinem Schrank – du kannst es jederzeit wieder anziehen.`;
-  const card=o=>{const has=!o.p&&!o.isl&&!o.ex||owned.includes(o.id)||(o.isl&&daysDone()>=o.isl),on=o.id===wear;
-    const tag=on?'<b class="on">Trägt Capy</b>':has?'<b>Anziehen</b>':o.ex?'<b class="lk">🎁 Geheim</b>':o.isl?`<b class="lk">🗺️ ${o.isl} Tage</b>`:`<b class="${a>=o.p?'buy':'lk'}">⭐ ${o.p}</b>`;
+  const card=o=>{const has=!o.p&&!o.isl||owned.includes(o.id)||(o.isl&&daysDone()>=o.isl),on=o.id===wear;
+    const tag=on?'<b class="on">Trägt Capy</b>':has?'<b>Anziehen</b>':o.isl?`<b class="lk">🗺️ ${o.isl} Tage</b>`:`<b class="${a>=o.p?'buy':'lk'}">⭐ ${o.p}</b>`;
     return `<button class="wi${on?' on':''}${has?'':' no'}" data-o="${o.id}"><img src="img/${o.img}.webp" alt="" loading="lazy"><span>${o.n}</span>${tag}</button>`};
-  const hasO=o=>!o.p&&!o.isl&&!o.ex||owned.includes(o.id)||(o.isl&&daysDone()>=o.isl),mine=OUT.filter(hasO);
+  const hasO=o=>!o.p&&!o.isl||owned.includes(o.id)||(o.isl&&daysDone()>=o.isl),mine=OUT.filter(hasO);
   $('ward').innerHTML=`<h3 class="wh">👕 Mein Schrank (${mine.length}) – tippe, um Capy umzuziehen. Gekaufte Sachen bleiben für immer!</h3>`+mine.map(card).join('')
+   +`<h3 class="wh wshop">🚗 Capys Garage – 7 goldene Tage in einer Woche = neues Fahrzeug! Tippe, um damit auf dem Weg zu fahren.</h3>`+VEH.map(v=>{const has=owned.includes(v.id),on=ride===v.id;return `<button class="wi${on?' on':''}${has?'':' no'}" data-v="${v.id}"><img src="img/${v.img}.webp" alt="" loading="lazy"><span>${has?v.n:'???'}</span>${on?'<b class="on">Fährt Capy</b>':has?'<b>Einsteigen</b>':'<b class="lk">🎁 Schatztruhe</b>'}</button>`}).join('')
    +`<h3 class="wh wshop">🛍️ Laden – neue Sachen</h3>`+WGR.map(([h,f])=>{const L=OUT.filter(o=>f(o)&&!hasO(o)).sort((x,y)=>(x.isl||0)-(y.isl||0));return L.length?`<h3 class="wh">${h}</h3>`+L.map(card).join(''):''}).join('');
-  $('ward').querySelectorAll('.wi').forEach(b=>b.onclick=()=>{const o=OUT.find(o=>o.id===b.dataset.o);const has=!o.p&&!o.isl&&!o.ex||owned.includes(o.id)||(o.isl&&daysDone()>=o.isl);
+  $('ward').querySelectorAll('.wi[data-v]').forEach(b=>b.onclick=()=>{const v=VEH.find(o=>o.id===b.dataset.v);
+    if(!owned.includes(v.id)){say('Ein Geheimnis! 7 goldene Tage in einer Woche öffnen die Schatztruhe. ⭐','think');return}
+    ride=ride===v.id?'':v.id;save();drawWard();drawMap();if(ride){say(`Brumm brumm! Ich fahre mit: ${v.n}!`,'jump');outfitDance(v)}else say('Ich laufe wieder zu Fuss!','')});
+  $('ward').querySelectorAll('.wi[data-o]').forEach(b=>b.onclick=()=>{const o=OUT.find(o=>o.id===b.dataset.o);const has=!o.p&&!o.isl||owned.includes(o.id)||(o.isl&&daysDone()>=o.isl);
     if(has){wear=o.id;save();setCapy();say(o.id?`Wie sehe ich aus? 😍`:'Wieder ganz normal!','');drawWard();outfitDance(o);return}
     if(o.p&&avail()>=o.p){spent+=o.p;owned.push(o.id);wear=o.id;save();setCapy();say(`Danke für ${o.n}! 😍`,'');stat();drawWard();outfitDance(o);return}
-    say(o.ex?'Ein Geheimnis! Das gibt es in der Schatztruhe: 7 goldene Tage in einer Woche. ⭐':o.isl?`Das gibt es, wenn du ${o.isl} Tage auf dem Weg geschafft hast!`:`Noch ${o.p-avail()} Sterne sammeln!`,'think')})}
+    say(o.isl?`Das gibt es, wenn du ${o.isl} Tage auf dem Weg geschafft hast!`:`Noch ${o.p-avail()} Sterne sammeln!`,'think')})}
 const NF=n=>{const m=/^([A-G])(#?)(\d)$/.exec(n);const i={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0);return 440*Math.pow(2,(i-9)/12+(+m[3]-4))};
 // melody: note:beats ; bass: note:beats ; mv: dance move ; sp: seconds per move ; fx: emojis
 const SONG={
@@ -579,7 +587,7 @@ function emojiRain(fx){const el=$('dance');el.querySelectorAll('.em').forEach(e=
   const bx=el.querySelector('.dbox'),r=bx.getBoundingClientRect();
   for(let i=0;i<14;i++){const e=document.createElement('span');e.className='em';e.textContent=arr[i%arr.length];e.style.left=(r.left+Math.random()*r.width)+'px';e.style.top=(r.top+Math.random()*r.height*.6)+'px';e.style.animationDelay=(Math.random()*3.5)+'s';el.appendChild(e)}}
 function outfitDance(o){const el=$('dance'),im=$('dimg'),sg=SONG[o.id]||SONG[''];im.src='img/'+o.img+'.webp';
-  $('dtx').textContent=XMAS[o.id]?`Frohe Weihnachten! Ich tanze als «${o.n}»! 🎄`:o.id?`Ich tanze im Outfit «${o.n}»! 💃`:'Ganz normal tanzen! 💃';
+  $('dtx').textContent=o.veh?`Brumm brumm! Capy fährt: «${o.n}»! 🚀`:XMAS[o.id]?`Frohe Weihnachten! Ich tanze als «${o.n}»! 🎄`:o.id?`Ich tanze im Outfit «${o.n}»! 💃`:'Ganz normal tanzen! 💃';
   el.hidden=false;el.className='';void el.offsetWidth;el.className='on';placeBox();
   im.style.animation=`mv-${sg.mv} ${sg.sp}s ease-in-out infinite alternate`;
   emojiRain(sg.fx);song(o.id,4.6);confetti(XMAS[o.id]?240:160);
@@ -594,7 +602,7 @@ function drawMap(){const GD=goldDays();const gp=Math.round(plan.pp/N*100),gk=ALL
   for(let k=r0*cols+1;k<=Math.min(DAYS,(r1+1)*cols);k++){const i=k-1,row=Math.floor(i/cols)-r0,col=Math.floor(i/cols)%2?cols-1-i%cols:i%cols,sp=k%7===0;
     const st=k<=dd?'done':k===cur?'now':'lock',gold=k<=dd&&plan.gold[GD[k-1]];
     h+=`<div class="cell${st==='now'?' cur':''}" style="grid-row:${row+1};grid-column:${col+1}"><button class="stop ${st}${sp?' sp':''}${gold?' gold':''}" data-k="${k}" ${st==='now'?`style="--p:${dayPct()}"`:''} aria-label="Tag ${k}">${gold?'⭐':st==='done'?'✓':sp?(st==='lock'?'🎁':'🎉'):k}</button>${st==='now'?`<span class="pct">${dayPct()}%</span>`:''}</div>`}
-  $('map').innerHTML=`<svg class="path" id="mpath" aria-hidden="true"></svg>`+h+`<img class="walker" id="walker" src="${outImg()}" alt="Capy">`;
+  $('map').innerHTML=`<svg class="path" id="mpath" aria-hidden="true"></svg>`+h+`<img class="walker${ride?' ride':''}" id="walker" src="${ride?'img/veh_'+ride.slice(2)+'.webp':outImg()}" alt="Capy">`;
   $('mapmore').textContent=mapAll?'Weniger zeigen':`Ganzen Weg zeigen (${DAYS} Tage)`;
   $('map').querySelectorAll('.stop').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;
     if(k<=dd)say(`Tag ${k}: geschafft! ✓`,'jump');else if(k===cur){go('heute');$('board').scrollIntoView({behavior:still?'auto':'smooth'})}
