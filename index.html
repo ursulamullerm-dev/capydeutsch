@@ -175,6 +175,9 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
 .stop.sp{border-radius:30%;width:clamp(40px,9.5vw,60px);height:clamp(40px,9.5vw,60px);background:#a78bfa;box-shadow:0 5px 0 #7c3aed;font-size:clamp(18px,3.4vw,24px)}
 .stop.sp.done{background:#6d28d9;font-size:clamp(13px,2.4vw,17px)}
 .stop.lock{color:#6b70a8}
+.stop.gold{background:linear-gradient(145deg,#fcd34d,#f59e0b);box-shadow:0 5px 0 #b45309,0 0 12px #fbbf24;color:#fff}
+.goldbox{margin:14px auto;max-width:560px;border-radius:20px;padding:14px 16px;background:linear-gradient(120deg,#ede4ff,#dbe4ff);border:3px solid #a78bfa;color:#3b2a7a;font-weight:700}
+.goldok{margin:12px auto;font:900 20px Nunito,sans-serif;color:#7c3aed}
 .walker{position:absolute;z-index:3;width:clamp(64px,13vw,92px);height:auto;transform:translate(-50%,-92%);pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.15))}
 .walker.walk{animation:boogie .25s ease-in-out infinite alternate}
 .ward{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:10px}
@@ -182,6 +185,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
 .wi img{width:100%;aspect-ratio:1;object-fit:contain}
 .wi.no img{filter:grayscale(.8) opacity(.6)}
 .wh{grid-column:1/-1;margin:10px 0 0;font:900 17px Nunito,sans-serif;color:var(--ink)}
+.wh.wshop{margin-top:22px;padding-top:14px;border-top:3px dashed var(--line)}
 .wi.on{border-color:#7c3aed;background:var(--soft)}
 .wi b{font-size:13px;border-radius:999px;padding:2px 10px;background:var(--line)}
 .wi b.buy{background:#2f6bff;color:#fff}.wi b.on{background:#7c3aed;color:#fff}.wi b.lk{background:var(--soft);color:var(--mut)}
@@ -255,9 +259,9 @@ const T=D.T;
 const SP=n=>`background-image:url(img/s${String(Math.floor(n/9)).padStart(3,'0')}.webp);background-position:${(n%3)*50}% ${(Math.floor(n%9/3))*50}%`;
 const KEY='ellie-wortschatz-v2';
 const DAYS=84;
-let known={},sel='L1',stars=0,streak=0,mute=false,doneT={},spent=0,owned=[],wear='',lvlSeen=0,rs={},hc={},hturn=0,plan={start:null,pp:0,day:null,done:{}};
+let known={},sel='L1',stars=0,streak=0,mute=false,doneT={},spent=0,owned=[],wear='',lvlSeen=0,rs={},hc={},hturn=0,plan={start:null,pp:0,day:null,done:{},gold:{},chest:0};
 let T0=0;
-function applyState(s){known=s.known||{};if(s.sel)sel=s.sel;stars=s.stars||0;mute=!!s.mute;doneT=s.doneT||{};spent=s.spent||0;owned=s.owned||[];wear=s.wear||'';lvlSeen=s.lvlSeen||0;rs=s.rs||{};hc=s.hc||{};plan=Object.assign({start:null,pp:0,day:null,done:{}},s.plan||{});T0=s.t||0}
+function applyState(s){known=s.known||{};if(s.sel)sel=s.sel;stars=s.stars||0;mute=!!s.mute;doneT=s.doneT||{};spent=s.spent||0;owned=s.owned||[];wear=s.wear||'';lvlSeen=s.lvlSeen||0;rs=s.rs||{};hc=s.hc||{};plan=Object.assign({start:null,pp:0,day:null,done:{},gold:{},chest:0},s.plan||{});T0=s.t||0}
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)applyState(s)}catch(e){}
 const snapshot=()=>({known,sel,stars,mute,doneT,plan,spent,owned,wear,lvlSeen,rs,hc,t:T0});
 const score=s=>Object.keys((s.plan||{}).done||{}).length*1e6+((s.plan||{}).pp||0)*1e3+(s.stars||0);
@@ -397,15 +401,31 @@ function heute(){ensureDay();todayCard();const d=plan.day;d.fa=d.fa||[];
     if(dd%7===0){SFX.day();setTimeout(()=>overlay(outImg(),WEEKMSG[(dd/7-1)%WEEKMSG.length](dd)+(gift?` Geschenk für Capy: ${gift.n}! Schau in den Kleiderschrank.`:''),8000,SFX.dance),1600)}
     else if([3,5,10,14,21,28,35,42,50,60,70,84].includes(ds)){SFX.day();setTimeout(()=>dance(`${ds} Tage hintereinander! Du bist unglaublich! 🏆`,4500),1600)}else{SFX.day();confetti(320);setTimeout(()=>confetti(200),700)}
     say(ds>1?`Tagesaufgabe geschafft! ${ds} Tage hintereinander! 🔥`:'Tagesaufgabe geschafft! Ich bin so stolz auf dich! 🎉','jump')}
+  if(d.gOn&&!plan.gold[today()]){const gl=d.g.filter(n=>!d.gq.includes(n)).map(n=>ALL[n]);
+    if(gl.length){const x=gl[0];return quiz(x,'gold',PLAN.slice(0,plan.pp).map(i=>ALL[i]),ok=>{if(!d.gf.includes(x.n)){d.gf.push(x.n);sched(x,ok)}if(ok){d.gq.push(x.n);stars++}else{d.g=d.g.filter(n=>n!==x.n);d.g.push(x.n)}save();heute()})}
+    goldDone();return}
   todayCard();
-  const ds=dayStreak();B.innerHTML=`${steps('fertig')}<div class="big2">🎉 Tagesaufgabe erledigt! 🎉</div><div class="big2" style="font-size:clamp(20px,4vw,28px)">📅 ${ds} Tag${ds===1?'':'e'} hintereinander</div><div class="row">${streakRow()}</div><div class="sub">Du hast heute ${d.n} neue Wörter gelernt${d.r.length?` und ${d.r.length} alte wiederholt`:''}.${d.rb?'<br><b>🔁 Wiederholungs-Bonus: +10 ⭐</b> (und +1 ⭐ extra für jedes wiederholte Wort)':''}<br>Morgen kommen neue Wörter. Bis morgen!</div>
-   <div class="row">${mine.slice(0,12).map(x=>pic(x,'s')).join('')}</div><div class="row"><button class="btn go" id="more">Weiter spielen mit den Wörtern von heute</button></div>`;
+  const ds=dayStreak(),gd=!!plan.gold[today()];B.innerHTML=`${steps('fertig')}<div class="big2">🎉 Tagesaufgabe erledigt! 🎉</div><div class="big2" style="font-size:clamp(20px,4vw,28px)">📅 ${ds} Tag${ds===1?'':'e'} hintereinander</div><div class="row">${streakRow()}</div><div class="sub">Du hast heute ${d.n} neue Wörter gelernt${d.r.length?` und ${d.r.length} alte wiederholt`:''}.${d.rb?'<br><b>🔁 Wiederholungs-Bonus: +10 ⭐</b> (und +1 ⭐ extra für jedes wiederholte Wort)':''}<br>Morgen kommen neue Wörter. Bis morgen!</div>
+   <div class="row">${mine.slice(0,12).map(x=>pic(x,'s')).join('')}</div>${gd?'<div class="goldok">⭐ Goldener Tag! Dein Punkt auf dem Weg ist heute golden.</div>':`<div class="goldbox"><b>⭐ Goldene Runde</b><br>Wiederhole noch ${GN} alte Wörter: Dein Punkt auf dem Weg wird golden und du bekommst Bonus-Sterne! 7 goldene Tage in einer Woche = Schatztruhe mit einem geheimen Outfit für Capy 🎁<div class="row"><button class="btn go" id="gold">⭐ Goldene Runde starten</button></div></div>`}
+   <div class="row"><button class="btn pk" id="more">Weiter spielen mit den Wörtern von heute</button></div>`;
   $('more').onclick=()=>{setTopic('today',true);go('karten')};
+  if(!gd)$('gold').onclick=()=>{const seen=PLAN.slice(0,plan.pp).map(i=>ALL[i]);
+    const pick=seen.slice().sort((a,b)=>((rs[a.id]?rs[a.id].d:1e9)-(rs[b.id]?rs[b.id].d:1e9))||(lvl(a)-lvl(b))).slice(0,GN*2);
+    d.g=shuf(pick).slice(0,GN).map(x=>x.n);d.gq=[];d.gf=[];d.gOn=1;save();heute()};
 }
 
+const GN=10;
+function goldDays(){return Object.keys(plan.done).sort()}
+function goldDone(){const d=plan.day;plan.gold[today()]=1;d.gOn=0;stars+=10;save();stat();
+  const ds=goldDays(),dd=ds.length,wk=Math.ceil(dd/7),wd=ds.slice((wk-1)*7,wk*7);
+  if(dd%7===0&&wd.length===7&&wd.every(t=>plan.gold[t])&&!(plan.chW||[]).includes(wk)){plan.chW=(plan.chW||[]).concat(wk);
+    const o=OUT.find(o=>o.ex&&!owned.includes(o.id));if(o){owned.push(o.id);wear=o.id;save();setCapy();stat();
+      SFX.day();overlay('img/capy_jump.webp',`Schatztruhe! 7 goldene Tage! Darin ist ein geheimes Outfit: ${o.n}!`,4200,SFX.dance);setTimeout(()=>outfitDance(o),4400)}}
+  else{SFX.streak();confetti(260);dance('Goldener Tag! ⭐ +10 Bonus-Sterne!',4000)}
+  say('Goldene Runde geschafft! +10 ⭐','jump');heute()}
 function quiz(x,ph,pool,done){
   const kind=x.a&&Math.random()<.25?'art':Math.random()<.55?'mean':'raet';
-  const head=steps(ph)+`<div class="sec">${ph==='quiz'?'Test: neue Wörter':'Wiederholen'}</div>`;
+  const head=steps(ph)+`<div class="sec">${ph==='quiz'?'Test: neue Wörter':ph==='gold'?`⭐ Goldene Runde ${plan.day.gq.length}/${GN}`:'Wiederholen'}</div>`;
   if(kind==='art'){B.innerHTML=`${head}${pic(x)}<div class="sub">Welcher Artikel passt?</div><div class="big">___ ${esc(x.w)}</div><div class="row">${['der','die','das'].map(a=>`<button class="art ${a}" data-a="${a}">${a}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div><div id="after"></div>`;
     let fin=false;B.querySelectorAll('.art').forEach(b=>b.onclick=()=>{if(fin)return;fin=true;const ok=b.dataset.a===x.a;bump(x,ok?1:-1);
       $('fb').innerHTML=(ok?'<span class="ok">Super! ⭐ </span>':'<span class="no">Es heisst </span>')+cw(x);afterNote(x,()=>done(ok))});return}
@@ -441,8 +461,17 @@ const OUT=[
  {id:'santa',n:'Weihnachtsmann',p:150,x:1,img:'capy_santa'},
  {id:'forscher',n:'Forscher',isl:7,img:'capy_forscher'},
  {id:'astro',n:'Astronaut',isl:28,img:'capy_astro'},
- {id:'krone',n:'Krone',isl:56,img:'capy_krone'}];
-const WGR=[['💰 Günstig (bis 50 ⭐)',o=>!o.x&&!o.isl&&o.p<=50],['⭐ Mittel (60–200 ⭐)',o=>!o.x&&o.p>50&&o.p<=200],['💎 Teuer (ab 220 ⭐)',o=>!o.x&&o.p>200],['🎄 Weihnachten',o=>o.x],['🗺️ Nur für Tage auf dem Weg',o=>o.isl]];
+ {id:'krone',n:'Krone',isl:56,img:'capy_krone'},
+ {id:'schatz',n:'Schatzsucher',ex:1,img:'capy_schatz'},
+ {id:'ballett',n:'Ballerina',ex:1,img:'capy_ballett'},
+ {id:'fussball',n:'Fussballstar',ex:1,img:'capy_fussball'},
+ {id:'cowboy',n:'Cowboy',ex:1,img:'capy_cowboy'},
+ {id:'koch',n:'Koch',ex:1,img:'capy_koch'},
+ {id:'ninja',n:'Ninja',ex:1,img:'capy_ninja'},
+ {id:'meer',n:'Meerjungfrau',ex:1,img:'capy_meer'},
+ {id:'detektiv',n:'Detektiv',ex:1,img:'capy_detektiv'},
+ {id:'regenbogen',n:'Regenbogen-Umhang',ex:1,img:'capy_regenbogen'}];
+const WGR=[['💰 Günstig (bis 50 ⭐)',o=>!o.x&&!o.isl&&o.p<=50],['⭐ Mittel (60–200 ⭐)',o=>!o.x&&o.p>50&&o.p<=200],['💎 Teuer (ab 220 ⭐)',o=>!o.x&&o.p>200],['🎄 Weihnachten',o=>o.x],['🗺️ Nur für Tage auf dem Weg',o=>o.isl],['🎁 Schatztruhe (7 goldene Tage in einer Woche)',o=>o.ex]];
 const LV=[[0,'Baby-Capy','🍼'],[25,'Kleines Capy','🌱'],[75,'Schul-Capy','🎒'],[150,'Lese-Capy','📚'],[300,'Wörter-Capy','💬'],[500,'Super-Capy','⭐'],[750,'Schlau-Capy','🧠'],[1000,'Profi-Capy','🎓'],[1300,'Königs-Capy','👑']];
 const avail=()=>stars-spent;
 const sitzt=()=>ALL.filter(x=>lvl(x)>=3).length;
@@ -469,15 +498,17 @@ function checkLevel(){const i=lvIdx();if(i>lvlSeen){lvlSeen=i;save();const l=LV[
 function drawLevel(){const i=lvIdx(),l=LV[i],nx=LV[i+1],k=sitzt();
   $('lv').innerHTML=`${l[2]} Level ${i+1} · ${l[1]}${nx?` <span class="lvb"><i style="width:${Math.round((k-l[0])/(nx[0]-l[0])*100)}%"></i></span> <small>noch ${nx[0]-k} Wörter</small>`:''}`}
 function drawWard(){const a=avail();
-  $('khint').textContent=`Du hast ${a} Sterne zum Ausgeben. Kauf Capy neue Sachen und such aus, was Capy anzieht! Besondere Sachen gibt es nur für Tage auf dem Weg.`;
-  const card=o=>{const has=!o.p&&!o.isl||owned.includes(o.id)||(o.isl&&daysDone()>=o.isl),on=o.id===wear;
-    const tag=on?'<b class="on">Trägt Capy</b>':has?'<b>Anziehen</b>':o.isl?`<b class="lk">🗺️ ${o.isl} Tage</b>`:`<b class="${a>=o.p?'buy':'lk'}">⭐ ${o.p}</b>`;
+  $('khint').textContent=`Du hast ${a} Sterne zum Ausgeben. Kauf Capy neue Sachen und such aus, was Capy anzieht! Was du gekauft oder gewonnen hast, bleibt in deinem Schrank – du kannst es jederzeit wieder anziehen.`;
+  const card=o=>{const has=!o.p&&!o.isl&&!o.ex||owned.includes(o.id)||(o.isl&&daysDone()>=o.isl),on=o.id===wear;
+    const tag=on?'<b class="on">Trägt Capy</b>':has?'<b>Anziehen</b>':o.ex?'<b class="lk">🎁 Geheim</b>':o.isl?`<b class="lk">🗺️ ${o.isl} Tage</b>`:`<b class="${a>=o.p?'buy':'lk'}">⭐ ${o.p}</b>`;
     return `<button class="wi${on?' on':''}${has?'':' no'}" data-o="${o.id}"><img src="img/${o.img}.webp" alt="" loading="lazy"><span>${o.n}</span>${tag}</button>`};
-  $('ward').innerHTML=WGR.map(([h,f])=>`<h3 class="wh">${h}</h3>`+OUT.filter(f).map(card).join('')).join('');
-  $('ward').querySelectorAll('.wi').forEach(b=>b.onclick=()=>{const o=OUT.find(o=>o.id===b.dataset.o);const has=!o.p&&!o.isl||owned.includes(o.id)||(o.isl&&daysDone()>=o.isl);
+  const hasO=o=>!o.p&&!o.isl&&!o.ex||owned.includes(o.id)||(o.isl&&daysDone()>=o.isl),mine=OUT.filter(hasO);
+  $('ward').innerHTML=`<h3 class="wh">👕 Mein Schrank (${mine.length}) – tippe, um Capy umzuziehen. Gekaufte Sachen bleiben für immer!</h3>`+mine.map(card).join('')
+   +`<h3 class="wh wshop">🛍️ Laden – neue Sachen</h3>`+WGR.map(([h,f])=>{const L=OUT.filter(o=>f(o)&&!hasO(o));return L.length?`<h3 class="wh">${h}</h3>`+L.map(card).join(''):''}).join('');
+  $('ward').querySelectorAll('.wi').forEach(b=>b.onclick=()=>{const o=OUT.find(o=>o.id===b.dataset.o);const has=!o.p&&!o.isl&&!o.ex||owned.includes(o.id)||(o.isl&&daysDone()>=o.isl);
     if(has){wear=o.id;save();setCapy();say(o.id?`Wie sehe ich aus? 😍`:'Wieder ganz normal!','');drawWard();outfitDance(o);return}
     if(o.p&&avail()>=o.p){spent+=o.p;owned.push(o.id);wear=o.id;save();setCapy();say(`Danke für ${o.n}! 😍`,'');stat();drawWard();outfitDance(o);return}
-    say(o.isl?`Das gibt es, wenn du ${o.isl} Tage auf dem Weg geschafft hast!`:`Noch ${o.p-avail()} Sterne sammeln!`,'think')})}
+    say(o.ex?'Ein Geheimnis! Das gibt es in der Schatztruhe: 7 goldene Tage in einer Woche. ⭐':o.isl?`Das gibt es, wenn du ${o.isl} Tage auf dem Weg geschafft hast!`:`Noch ${o.p-avail()} Sterne sammeln!`,'think')})}
 const NF=n=>{const m=/^([A-G])(#?)(\d)$/.exec(n);const i={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0);return 440*Math.pow(2,(i-9)/12+(+m[3]-4))};
 // melody: note:beats ; bass: note:beats ; mv: dance move ; sp: seconds per move ; fx: emojis
 const SONG={
@@ -504,6 +535,15 @@ const SONG={
  santa:{m:'G4 C5 C5:.5 D5:.5 C5:.5 B4:.5 A4 A4 A4 D5 D5:.5 E5:.5 D5:.5 C5:.5 B4 G4 G4 E5 E5:.5 F5:.5 E5:.5 D5:.5 C5 A4 G4:.5 G4:.5 A4 D5 B4 C5:2',b:'C3:3 F3:3 D3:3 G2:3 C3:3 F3:2 G2:2 C3:2',mv:'belly',sp:.45,fx:'🎅🎁'},
  forscher:{m:'C5 E5 D5 F5 E5 G5 F5 A5 G5:2 E5 C5:2 G5:4',b:'C3:4 G2:4 F2:4 C3:4',mv:'look',sp:.6,fx:'🔍🗺️'},
  astro:{m:'C4 G4 C5 G5:2 C6:4 B5 G5 E5 D5:2 C6:4',b:'C2:8 G2:4 C2:4',mv:'zero',sp:1.6,fx:'🚀🪐'},
+ schatz:{m:'C5 D5 E5 G5:2 E5 G5 C6:2 B5 A5 G5 E5:2 C5:4',b:'C3:4 A2:4 F2:4 G2:4',mv:'look',sp:.5,fx:'💰🗝️'},
+ ballett:{m:'E5 F#5 G5 B5:2 A5 G5 F#5:2 E5 G5 B5 E6:2 D6:4',b:'E2:4 C3:4 D3:4 E2:4',mv:'spin',sp:1,fx:'🩰💜'},
+ fussball:{m:'C5 C5 C5 E5 G5:2 G5 E5 C5:2 D5 D5 D5 F5 A5:4',b:'C3:2 C3:2 G2:2 G2:2 F2:2 G2:2 C3:4',mv:'jump',sp:.35,fx:'⚽🏆'},
+ cowboy:{m:'G4 C5 E5 C5 G4:2 A4 B4 C5 D5:2 E5 D5 C5:4',b:'C3:2 G2:2 C3:2 G2:2 F2:2 G2:2 C3:4',mv:'gallop',sp:.32,fx:'🤠🐴'},
+ koch:{m:'C5 E5 G5 E5 F5 D5 B4 G4 C5:2 E5 D5 C5:4',b:'C3:4 G2:4 C3:4 G2:4',mv:'wiggle',sp:.25,fx:'🍕🧁'},
+ ninja:{m:'A4 C5 D5 E5:2 G5 E5 D5:2 C5 A4 G4 A4:4',b:'A2:2 A2:2 G2:2 G2:2 F2:2 E2:2 A2:4',mv:'stomp',sp:.4,fx:'🥷💨'},
+ meer:{m:'C5 E5 G5 B5:2 A5 F5 D5:2 E5 G5 C6:2 G5:4',b:'C3:4 F3:4 G3:4 C3:4',mv:'float',sp:1.2,fx:'🧜‍♀️🐚'},
+ detektiv:{m:'E4 G4 B4 A#4:2 A4 G4 E4:2 F#4 A4 G4 E4:4',b:'E2:4 C3:4 B2:4 E2:4',mv:'sway',sp:.7,fx:'🔍🕵️'},
+ regenbogen:{m:'C5 E5 G5 C6:2 D6 C6 A5 G5:2 F5 A5 C6 E6:2 C6:4',b:'C3:4 A2:4 F2:4 G2:4',mv:'magic',sp:1.3,fx:'🌈⭐'},
  krone:{m:'C5 E5 G5 C6:2 G5 C6 E6:2 D6 C6 B5 C6:4',b:'C3:4 E3:4 G2:4 C3:4',mv:'royal',sp:.7,fx:'👑🏆'}};
 const XMAS={rentier:1,elf:1,baum:1,santa:1};
 function song(id,total){const sg=SONG[id]||SONG[''];const parse=str=>str.split(' ').map(t=>{const [n,l]=t.split(':');return [n,+l||1]});
@@ -529,13 +569,13 @@ function outfitDance(o){const el=$('dance'),im=$('dimg'),sg=SONG[o.id]||SONG['']
   danceT=setTimeout(end,5000);el.onclick=end}
 function setCapy(){const o=$('owl');o.src=outImg()}
 let mapAll=false;
-function drawMap(){const gp=Math.round(plan.pp/N*100),gk=ALL.filter(x=>lvl(x)>=3).length;
+function drawMap(){const GD=goldDays();const gp=Math.round(plan.pp/N*100),gk=ALL.filter(x=>lvl(x)>=3).length;
   $('gesamt').innerHTML=ring(gp,96,gp+'%','von allem')+`<div class="sub" style="text-align:left;margin:0;font-size:16px">Du hast schon <b>${plan.pp} von ${N}</b> Wörtern gesehen.<br>${gk} Wörter sitzen schon ★<br>Der Kreis wird voll, wenn du alles gelernt hast!</div>`;
   const dd=daysDone(),cur=Math.min(DAYS,dd+1),cols=7,cr=Math.floor((cur-1)/cols);
   const r0=mapAll?0:Math.max(0,cr-1),r1=mapAll?Math.ceil(DAYS/cols)-1:Math.min(Math.ceil(DAYS/cols)-1,r0+3);let h='';
   for(let k=r0*cols+1;k<=Math.min(DAYS,(r1+1)*cols);k++){const i=k-1,row=Math.floor(i/cols)-r0,col=Math.floor(i/cols)%2?cols-1-i%cols:i%cols,sp=k%7===0;
-    const st=k<=dd?'done':k===cur?'now':'lock';
-    h+=`<div class="cell${st==='now'?' cur':''}" style="grid-row:${row+1};grid-column:${col+1}"><button class="stop ${st}${sp?' sp':''}" data-k="${k}" ${st==='now'?`style="--p:${dayPct()}"`:''} aria-label="Tag ${k}">${st==='done'?'✓':sp?(st==='lock'?'🎁':'🎉'):k}</button>${st==='now'?`<span class="pct">${dayPct()}%</span>`:''}</div>`}
+    const st=k<=dd?'done':k===cur?'now':'lock',gold=k<=dd&&plan.gold[GD[k-1]];
+    h+=`<div class="cell${st==='now'?' cur':''}" style="grid-row:${row+1};grid-column:${col+1}"><button class="stop ${st}${sp?' sp':''}${gold?' gold':''}" data-k="${k}" ${st==='now'?`style="--p:${dayPct()}"`:''} aria-label="Tag ${k}">${gold?'⭐':st==='done'?'✓':sp?(st==='lock'?'🎁':'🎉'):k}</button>${st==='now'?`<span class="pct">${dayPct()}%</span>`:''}</div>`}
   $('map').innerHTML=`<svg class="path" id="mpath" aria-hidden="true"></svg>`+h+`<img class="walker" id="walker" src="${outImg()}" alt="Capy">`;
   $('mapmore').textContent=mapAll?'Weniger zeigen':`Ganzen Weg zeigen (${DAYS} Tage)`;
   $('map').querySelectorAll('.stop').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;
@@ -687,7 +727,7 @@ chips.querySelectorAll('button').forEach(b=>b.onclick=()=>setTopic(b.dataset.t))
 $('snd').onclick=()=>{mute=!mute;save();stat()};
 let armed=false;$('reset').onclick=e=>{const b=e.currentTarget;
   if(!armed){armed=true;b.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{armed=false;b.textContent='Borrar progreso'},3000);return}
-  known={};hc={};stars=0;streak=0;doneT={};spent=0;owned=[];wear='';lvlSeen=0;plan={start:null,pp:0,day:null,done:{}};buildPlan();save();stat();armed=false;b.textContent='Progreso borrado'};
+  known={};hc={};stars=0;streak=0;doneT={};spent=0;owned=[];wear='';lvlSeen=0;plan={start:null,pp:0,day:null,done:{},gold:{},chest:0};buildPlan();save();stat();armed=false;b.textContent='Progreso borrado'};
 lvlSeen=Math.max(lvlSeen,lvIdx());setCapy();setTopic(sel);
 const inClaude=!!(window.claude&&claude.use);
 function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='on'?'☁️ El avance se guarda también en tu cuenta de Claude: no se pierde al recargar ni al cambiar de aparato.':cState==='wait'?'⏳ Comprobando dónde se guarda el avance…':!inClaude?'💾 El avance se guarda solo en este aparato después de cada respuesta. Para más seguridad, haz una «Guardar copia» de vez en cuando.':'⚠️ Abierto sin cuenta de Claude: el avance solo se guarda en este navegador y el navegador puede borrarlo. Guarda una copia de vez en cuando.';el.className='cloud '+(cState==='off'&&!inClaude?'on':cState)}
