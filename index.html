@@ -165,7 +165,13 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
 .map svg .did{stroke:#2f6bff;stroke-width:10}
 .stop{position:relative;z-index:1;width:clamp(34px,8vw,52px);height:clamp(34px,8vw,52px);border-radius:50%;border:0;cursor:pointer;font:900 clamp(12px,2.4vw,17px) Nunito,sans-serif;color:#fff;background:#c7cdf5;box-shadow:0 5px 0 #a5aee8;padding:0}
 .stop.done{background:#2f6bff;box-shadow:0 5px 0 #1d4ed8}
-.stop.now{background:#7c3aed;box-shadow:0 5px 0 #5b21b6,0 0 0 6px #c4b5fd}
+.stop.now{background:#7c3aed;box-shadow:0 5px 0 #5b21b6}
+.stop.now::before{content:'';position:absolute;inset:-11px;border-radius:50%;background:conic-gradient(#22c55e calc(var(--p,0)*1%),#ddd6fe 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));z-index:-1}
+.cell.cur{flex-direction:column;position:relative}.pct{position:absolute;top:100%;margin-top:12px;font:900 13px Nunito,sans-serif;color:#16a34a;z-index:2}
+.ring{--sz:80px;flex:none;width:var(--sz);height:var(--sz);border-radius:50%;background:conic-gradient(#22c55e calc(var(--p)*1%),#ddd6fe 0);display:grid;place-items:center}
+.ring>div{width:calc(var(--sz) - 18px);height:calc(var(--sz) - 18px);border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;color:#4c1d95}
+.ring b{font:900 calc(var(--sz)*.24) Nunito,sans-serif}.ring small{font:800 11px Nunito,sans-serif;color:#6b70a8}
+.gesamt{display:flex;gap:16px;align-items:center;justify-content:center;margin:8px auto 4px;max-width:620px}
 .stop.sp{border-radius:30%;width:clamp(40px,9.5vw,60px);height:clamp(40px,9.5vw,60px);background:#a78bfa;box-shadow:0 5px 0 #7c3aed;font-size:clamp(18px,3.4vw,24px)}
 .stop.sp.done{background:#6d28d9;font-size:clamp(13px,2.4vw,17px)}
 .stop.lock{color:#6b70a8}
@@ -205,8 +211,8 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
 
   <section class="album" aria-labelledby="mh">
     <h2 id="mh">🗺️ Meine Wörter-Reise</h2>
-    <p class="hint">Jeder Punkt ist ein Tag. Mach deine Tagesaufgabe und Capy läuft einen Schritt weiter. Alle 7 Tage wartet eine Überraschung! 🎉</p>
-    <div class="map" id="map"></div><div class="row"><button class="btn pk" id="mapmore"></button></div>
+    <p class="hint">Jeder Punkt ist ein Tag. Mach deine Tagesaufgabe und Capy läuft einen Schritt weiter. Alle 7 Tage wartet eine Überraschung! 🎉 Der Kreis um deinen Punkt füllt sich, während du heute lernst. Wiederholen bringt Bonus-Sterne! ⭐</p>
+    <div class="gesamt" id="gesamt"></div><div class="map" id="map"></div><div class="row"><button class="btn pk" id="mapmore"></button></div>
   </section>
   <section class="album" aria-labelledby="kh">
     <h2 id="kh">👕 Capys Kleiderschrank</h2>
@@ -353,15 +359,19 @@ const target=()=>Math.min(N,(dayNo()+1)*K);
 function ensureDay(){if(!plan.start)plan.start=today();
   if(!plan.day||plan.day.d!==today()){const want=Math.min(N-plan.pp,Math.max(K,Math.min(2*K,target()-plan.pp)));
     plan.day={d:today(),s:plan.pp,n:Math.max(0,want),q:[],r:null,rq:[],fa:[]};save()}}
+function dayPct(){const d=plan.day;if(!d||d.d!==today()||plan.done[today()])return 0;
+  const R=d.r?d.r.length:Math.min(30,Math.max(5,dueN(0)));const tot=2*d.n+R;if(!tot)return 0;
+  return Math.min(99,Math.round(((plan.pp-d.s)+d.q.length+d.rq.length)/tot*100))}
+const ring=(p,sz,lab,sub)=>`<div class="ring" style="--p:${p};--sz:${sz}px"><div><b>${lab}</b>${sub?`<small>${sub}</small>`:''}</div></div>`;
 const MIL=[3,5,7,10,14,21,28,35,42,50,60,70,84];
 function streakRow(){const ds=dayStreak(),nx=MIL.find(m=>m>ds);return `<div class="sub">${nx?`Noch ${nx-ds} Tag${nx-ds===1?'':'e'} bis zur nächsten Capy-Party (${nx} Tage)! 💃`:'Du hast alle Capy-Partys geschafft! 👑'}</div>`}
 function todayCard(){const el=$('today');
   if(!plan.start){el.className='today';el.innerHTML=`<div><h2>📅 Meine Aufgabe für heute</h2><p>${K} neue Wörter + kleiner Test + Wiederholen · ca. 20–30 Minuten</p></div><button class="btn" id="tgo">Los geht's! →</button>`}
   else{const done=plan.done[today()],dn=dayNo()+1,pp=plan.pp,tg=target(),diff=pp-tg;
     el.className='today'+(done?' done':'');
-    el.innerHTML=`<div><h2>${done?'✅ Heute erledigt!':'📅 Meine Aufgabe für heute'}</h2><p>Tag ${Math.min(dn,DAYS)} von ${DAYS} · ${pp} von ${N} Wörtern gesehen${diff>=0?' · super im Plan!':''}</p><p>📅 ${dayStreak()} Tag${dayStreak()===1?'':'e'} hintereinander${done?'':' – mach heute weiter!'}</p></div><button class="btn" id="tgo">${done?'Nochmal ansehen':'Los geht\'s! →'}</button>`}
+    el.innerHTML=(done?ring(100,74,'100%','heute'):ring(dayPct(),74,dayPct()+'%','heute'))+`<div style="flex:1"><h2>${done?'✅ Heute erledigt!':'📅 Meine Aufgabe für heute'}</h2><p>Tag ${Math.min(dn,DAYS)} von ${DAYS} · ${pp} von ${N} Wörtern gesehen${diff>=0?' · super im Plan!':''}</p><p>📅 ${dayStreak()} Tag${dayStreak()===1?'':'e'} hintereinander${done?'':' – mach heute weiter!'}</p></div><button class="btn" id="tgo">${done?'Nochmal ansehen':'Los geht\'s! →'}</button>`}
   $('tgo').onclick=()=>go('heute')}
-function steps(ph){const d=plan.day,rl=d.r?d.r.length:0;const S=[['lernen',`1 Neue Wörter ${Math.min(d.n,plan.pp-d.s)}/${d.n}`],['quiz',`2 Test ${d.q.length}/${d.n}`],['wdh',`3 Wiederholen ${d.rq.length}/${d.r?rl:'…'}`]];
+function steps(ph){const d=plan.day,rl=d.r?d.r.length:0;const S=[['lernen',`1 Neue Wörter ${Math.min(d.n,plan.pp-d.s)}/${d.n}`],['quiz',`2 Test ${d.q.length}/${d.n}`],['wdh',`3 Wiederholen ${d.rq.length}/${d.r?rl:'…'} · +1 ⭐ extra`]];
   const ord=['lernen','quiz','wdh','fertig'];return `<div class="steps">${S.map(([k,t])=>`<span class="${ord.indexOf(k)<ord.indexOf(ph)?'ok':k===ph?'on':''}">${t}</span>`).join('')}</div>`}
 function heute(){ensureDay();todayCard();const d=plan.day;d.fa=d.fa||[];
   const fa1=(x,ok)=>{if(!d.fa.includes(x.n)){d.fa.push(x.n);sched(x,ok)}};
@@ -380,15 +390,15 @@ function heute(){ensureDay();todayCard();const d=plan.day;d.fa=d.fa||[];
     if(due.length<5){const weak=PLAN.slice(0,d.s).map(i=>ALL[i]).filter(x=>lvl(x)<3&&!due.includes(x));due=due.concat(shuf(weak).sort((a,b)=>lvl(a)-lvl(b)).slice(0,5-due.length))}
     d.r=due.map(x=>x.n);save()}
   const rleft=d.r.filter(n=>!d.rq.includes(n)).map(n=>ALL[n]);
-  if(rleft.length){const x=rleft[0];return quiz(x,'wdh',PLAN.slice(0,d.s).map(i=>ALL[i]),ok=>{fa1(x,ok);if(ok)d.rq.push(x.n);else{d.r=d.r.filter(n=>n!==x.n);d.r.push(x.n)}save();heute()})}
+  if(rleft.length){const x=rleft[0];return quiz(x,'wdh',PLAN.slice(0,d.s).map(i=>ALL[i]),ok=>{fa1(x,ok);if(ok){d.rq.push(x.n);stars++;say('Wiederholt! +1 Bonus-Stern ⭐','jump')}else{d.r=d.r.filter(n=>n!==x.n);d.r.push(x.n)}save();heute()})}
   const first=!plan.done[today()];
-  if(first){plan.done[today()]=true;save();const ds=dayStreak();
+  if(first){plan.done[today()]=true;if(d.r.length&&!d.rb){d.rb=1;stars+=10}save();const ds=dayStreak();
     const dd=daysDone(),gift=OUT.find(o=>o.isl===dd);
     if(dd%7===0){SFX.day();setTimeout(()=>overlay(outImg(),WEEKMSG[(dd/7-1)%WEEKMSG.length](dd)+(gift?` Geschenk für Capy: ${gift.n}! Schau in den Kleiderschrank.`:''),8000,SFX.dance),1600)}
     else if([3,5,10,14,21,28,35,42,50,60,70,84].includes(ds)){SFX.day();setTimeout(()=>dance(`${ds} Tage hintereinander! Du bist unglaublich! 🏆`,4500),1600)}else{SFX.day();confetti(320);setTimeout(()=>confetti(200),700)}
     say(ds>1?`Tagesaufgabe geschafft! ${ds} Tage hintereinander! 🔥`:'Tagesaufgabe geschafft! Ich bin so stolz auf dich! 🎉','jump')}
   todayCard();
-  const ds=dayStreak();B.innerHTML=`${steps('fertig')}<div class="big2">🎉 Tagesaufgabe erledigt! 🎉</div><div class="big2" style="font-size:clamp(20px,4vw,28px)">📅 ${ds} Tag${ds===1?'':'e'} hintereinander</div><div class="row">${streakRow()}</div><div class="sub">Du hast heute ${d.n} neue Wörter gelernt${d.r.length?` und ${d.r.length} alte wiederholt`:''}.<br>Morgen kommen neue Wörter. Bis morgen!</div>
+  const ds=dayStreak();B.innerHTML=`${steps('fertig')}<div class="big2">🎉 Tagesaufgabe erledigt! 🎉</div><div class="big2" style="font-size:clamp(20px,4vw,28px)">📅 ${ds} Tag${ds===1?'':'e'} hintereinander</div><div class="row">${streakRow()}</div><div class="sub">Du hast heute ${d.n} neue Wörter gelernt${d.r.length?` und ${d.r.length} alte wiederholt`:''}.${d.rb?'<br><b>🔁 Wiederholungs-Bonus: +10 ⭐</b> (und +1 ⭐ extra für jedes wiederholte Wort)':''}<br>Morgen kommen neue Wörter. Bis morgen!</div>
    <div class="row">${mine.slice(0,12).map(x=>pic(x,'s')).join('')}</div><div class="row"><button class="btn go" id="more">Weiter spielen mit den Wörtern von heute</button></div>`;
   $('more').onclick=()=>{setTopic('today',true);go('karten')};
 }
@@ -519,11 +529,13 @@ function outfitDance(o){const el=$('dance'),im=$('dimg'),sg=SONG[o.id]||SONG['']
   danceT=setTimeout(end,5000);el.onclick=end}
 function setCapy(){const o=$('owl');o.src=outImg()}
 let mapAll=false;
-function drawMap(){const dd=daysDone(),cur=Math.min(DAYS,dd+1),cols=7,cr=Math.floor((cur-1)/cols);
+function drawMap(){const gp=Math.round(plan.pp/N*100),gk=ALL.filter(x=>lvl(x)>=3).length;
+  $('gesamt').innerHTML=ring(gp,96,gp+'%','von allem')+`<div class="sub" style="text-align:left;margin:0;font-size:16px">Du hast schon <b>${plan.pp} von ${N}</b> Wörtern gesehen.<br>${gk} Wörter sitzen schon ★<br>Der Kreis wird voll, wenn du alles gelernt hast!</div>`;
+  const dd=daysDone(),cur=Math.min(DAYS,dd+1),cols=7,cr=Math.floor((cur-1)/cols);
   const r0=mapAll?0:Math.max(0,cr-1),r1=mapAll?Math.ceil(DAYS/cols)-1:Math.min(Math.ceil(DAYS/cols)-1,r0+3);let h='';
   for(let k=r0*cols+1;k<=Math.min(DAYS,(r1+1)*cols);k++){const i=k-1,row=Math.floor(i/cols)-r0,col=Math.floor(i/cols)%2?cols-1-i%cols:i%cols,sp=k%7===0;
     const st=k<=dd?'done':k===cur?'now':'lock';
-    h+=`<div class="cell" style="grid-row:${row+1};grid-column:${col+1}"><button class="stop ${st}${sp?' sp':''}" data-k="${k}" aria-label="Tag ${k}">${st==='done'?'✓':sp?(st==='lock'?'🎁':'🎉'):k}</button></div>`}
+    h+=`<div class="cell${st==='now'?' cur':''}" style="grid-row:${row+1};grid-column:${col+1}"><button class="stop ${st}${sp?' sp':''}" data-k="${k}" ${st==='now'?`style="--p:${dayPct()}"`:''} aria-label="Tag ${k}">${st==='done'?'✓':sp?(st==='lock'?'🎁':'🎉'):k}</button>${st==='now'?`<span class="pct">${dayPct()}%</span>`:''}</div>`}
   $('map').innerHTML=`<svg class="path" id="mpath" aria-hidden="true"></svg>`+h+`<img class="walker" id="walker" src="${outImg()}" alt="Capy">`;
   $('mapmore').textContent=mapAll?'Weniger zeigen':`Ganzen Weg zeigen (${DAYS} Tage)`;
   $('map').querySelectorAll('.stop').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;
