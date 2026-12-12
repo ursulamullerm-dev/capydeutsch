@@ -259,7 +259,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 9 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 10 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -379,7 +379,9 @@ function ensureDay(){if(!plan.start)plan.start=today();
     plan.day={d:today(),s:plan.pp,n:Math.max(0,want),q:[],r:null,rq:[],fa:[]};save()}}
 function dayPct(){const d=plan.day;if(!d||d.d!==today()||plan.done[today()])return 0;
   const R=d.r?d.r.length:Math.min(30,Math.max(5,dueN(0)));const tot=2*d.n+R;if(!tot)return 0;
-  return Math.min(99,Math.round(((plan.pp-d.s)+d.q.length+d.rq.length)/tot*100))}
+  const fa=new Set(d.fa||[]),mineN=PLAN.slice(d.s,d.s+d.n).map(i=>ALL[i].n);
+  const half=mineN.filter(n=>fa.has(n)&&!d.q.includes(n)).length+(d.r||[]).filter(n=>fa.has(n)&&!d.rq.includes(n)).length;
+  return Math.min(99,Math.round(((plan.pp-d.s)+d.q.length+d.rq.length+half*.5)/tot*100))}
 const ring=(p,sz,lab,sub)=>`<div class="ring" style="--p:${p};--sz:${sz}px"><div><b>${lab}</b>${sub?`<small>${sub}</small>`:''}</div></div>`;
 const MIL=[3,5,7,10,14,21,28,35,42,50,60,70,84];
 function streakRow(){const ds=dayStreak(),nx=MIL.find(m=>m>ds);return `<div class="sub">${nx?`Noch ${nx-ds} Tag${nx-ds===1?'':'e'} bis zur nächsten Capy-Party (${nx} Tage)! 💃`:'Du hast alle Capy-Partys geschafft! 👑'}</div>`}
@@ -391,7 +393,7 @@ function todayCard(){const el=$('today');
   $('tgo').onclick=()=>go('heute')}
 function steps(ph){const d=plan.day,rl=d.r?d.r.length:0;const S=[['lernen',`1 Neue Wörter ${Math.min(d.n,plan.pp-d.s)}/${d.n}`],['quiz',`2 Test ${d.q.length}/${d.n}`],['wdh',`3 Wiederholen ${d.rq.length}/${d.r?rl:'…'} · +1 ⭐ extra`]];
   const ord=['lernen','quiz','wdh','fertig'];return `<div class="steps">${S.map(([k,t])=>`<span class="${ord.indexOf(k)<ord.indexOf(ph)?'ok':k===ph?'on':''}">${t}</span>`).join('')}</div>`}
-function heute(){ensureDay();todayCard();const d=plan.day;d.fa=d.fa||[];
+function heute(){ensureDay();todayCard();try{drawMap()}catch(e){}const d=plan.day;d.fa=d.fa||[];
   const fa1=(x,ok)=>{if(!d.fa.includes(x.n)){d.fa.push(x.n);sched(x,ok)}};
   const mine=PLAN.slice(d.s,d.s+d.n).map(i=>ALL[i]);
   if(plan.pp<d.s+d.n){/* learning */
@@ -791,7 +793,7 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=9;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=10;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAct>15*60e3)checkUpd()});
 const b64e=str=>btoa(unescape(encodeURIComponent(str))),b64d=str=>decodeURIComponent(escape(atob(str)));
