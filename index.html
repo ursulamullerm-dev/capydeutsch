@@ -687,9 +687,13 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
 const b64e=str=>btoa(unescape(encodeURIComponent(str))),b64d=str=>decodeURIComponent(escape(atob(str)));
+$('bkcode').onfocus=()=>$('bkcode').select();
 $('bkmake').onclick=()=>{const code='CAPY1:'+b64e(JSON.stringify(snapshot()));$('bkcode').value=code;$('bkcode').hidden=false;$('bkcopy').hidden=false;$('bkmsg').textContent='Copia creada. Pulsa «Copiar» y pégala en Notas o en un mensaje para guardarla.'};
 $('bkcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('bkcode').value);$('bkmsg').textContent='✅ Copiada. Pégala en Notas o mándatela por mensaje.'}catch(e){$('bkcode').select();$('bkmsg').textContent='Selecciona el texto y cópialo a mano (mantén pulsado › Copiar).'}};
-let rArm=false;$('bkload').onclick=()=>{const v=$('bkin').value.trim();let s=null;try{if(!v.startsWith('CAPY1:'))throw 0;s=JSON.parse(b64d(v.slice(6)))}catch(e){$('bkmsg').textContent='❌ Ese código no es válido. Comprueba que lo has pegado entero.';return}
+const parseCode=raw=>{let v=String(raw||'').replace(/[\s​ ]+/g,'');const i=v.indexOf('CAPY1:');if(i>=0)v=v.slice(i+6);v=v.replace(/[^A-Za-z0-9+/=]/g,'').replace(/=+$/,'');
+  for(let cut=0;cut<4;cut++){const w=v.slice(0,v.length-cut);const pad=w+'='.repeat((4-w.length%4)%4);try{const o=JSON.parse(b64d(pad));if(o&&typeof o==='object')return o}catch(e){}}
+  return null};
+let rArm=false;$('bkload').onclick=()=>{const v=$('bkin').value;const s=parseCode(v);if(!s){$('bkmsg').textContent=v.replace(/\s/g,'').length<50?'❌ No hay ningún código pegado.':`❌ El código está incompleto (${v.replace(/\s/g,'').length} letras pegadas). Vuelve a copiarlo entero: en la versión antigua pulsa «Guardar copia», luego toca dentro del cuadro, «Seleccionar todo» y «Copiar».`;return}
   if(!rArm){rArm=true;$('bkload').textContent='Sí, recuperar este avance';$('bkmsg').textContent=`Este código tiene ${Object.keys((s.plan||{}).done||{}).length} días hechos, ${(s.plan||{}).pp||0} palabras vistas y ${s.stars||0} estrellas. Pulsa otra vez para recuperarlo (sustituye el avance actual).`;return}
   rArm=false;$('bkload').textContent='Recuperar';applyState(s);buildPlan();save();setCapy();setTopic(sel);stat();$('bkmsg').textContent='✅ Avance recuperado.';$('bkin').value=''};
 }
