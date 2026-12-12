@@ -205,6 +205,9 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
 @keyframes rfly{0%{transform:translate(-110%,10vh)}35%{transform:translate(30vw,-25vh) rotate(-6deg)}55%{transform:translate(45vw,-35vh) rotate(4deg)}100%{transform:translate(110vw,-110vh) rotate(-8deg)}}
 @keyframes rsail{0%{transform:translateX(-110%)}20%{transform:translateX(10vw) rotate(4deg)}40%{transform:translateX(30vw) rotate(-4deg)}60%{transform:translateX(50vw) rotate(4deg)}80%{transform:translateX(75vw) rotate(-4deg)}100%{transform:translateX(110vw)}}
 .stop .sn{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);font:900 12px Nunito,sans-serif;color:#5b21b6;white-space:nowrap}
+.ring.gold{background:conic-gradient(#f59e0b calc(var(--p)*1%),#fde68a55 0)}.ring.gold b{color:#b45309}
+.stop.gring{z-index:2}.stop.gring::before{content:'';position:absolute;inset:-11px;border-radius:50%;background:conic-gradient(#f59e0b calc(var(--p,0)*1%),#ddd6fe 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));z-index:-1}
+.pct.gp{color:#b45309}
 </style><body>
 <canvas id="fx" aria-hidden="true"></canvas><div id="dance" aria-live="polite" hidden><div class="dbox"><img id="dimg" src="img/capy_dance.webp" alt="Capy tanzt"><div class="dtx" id="dtx"></div></div></div><div hidden><img src="img/capy_jump.webp" alt=""><img src="img/capy_think.webp" alt=""><img src="img/capy_thumb.webp" alt=""></div>
 <header class="hd"><div class="hin">
@@ -259,7 +262,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 12 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 13 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -386,7 +389,7 @@ function dayPct(){const d=plan.day;if(!d||d.d!==today()||plan.done[today()])retu
   const tr=d.tr||{},part=n=>fa.has(n)?1-Math.pow(.5,tr[n]||1):0;
   const half=mineN.filter(n=>!d.q.includes(n)).reduce((a,n)=>a+part(n),0)+(d.r||[]).filter(n=>!d.rq.includes(n)).reduce((a,n)=>a+part(n),0);
   return Math.min(99,Math.floor((.5*(plan.pp-d.s)+d.q.length+d.rq.length+half*.9)/tot*100))}
-const ring=(p,sz,lab,sub)=>`<div class="ring" style="--p:${p};--sz:${sz}px"><div><b>${lab}</b>${sub?`<small>${sub}</small>`:''}</div></div>`;
+const ring=(p,sz,lab,sub,c='')=>`<div class="ring ${c}" style="--p:${p};--sz:${sz}px"><div><b>${lab}</b>${sub?`<small>${sub}</small>`:''}</div></div>`;
 const MIL=[3,5,7,10,14,21,28,35,42,50,60,70,84];
 function streakRow(){const ds=dayStreak(),nx=MIL.find(m=>m>ds);return `<div class="sub">${nx?`Noch ${nx-ds} Tag${nx-ds===1?'':'e'} bis zur nächsten Capy-Party (${nx} Tage)! 💃`:'Du hast alle Capy-Partys geschafft! 👑'}</div>`}
 function todayCard(){const el=$('today');
@@ -394,7 +397,7 @@ function todayCard(){const el=$('today');
   else{const done=plan.done[today()],dn=dayNo()+1,pp=plan.pp,tg=target(),diff=pp-tg;
     el.className='today'+(done?' done':'');
     const gd=plan.day&&plan.day.d===today()&&plan.day.gOn&&!plan.gold[today()]?plan.day:null,gp=gd?Math.round(gd.gq.length/Math.max(1,gd.g.length)*100):0;
-    el.innerHTML=(gd?ring(gp,74,gd.gq.length+'/'+gd.g.length,'⭐ Gold'):done?ring(100,74,'100%','heute'):ring(dayPct(),74,dayPct()+'%','heute'))+`<div style="flex:1"><h2>${gd?'⭐ Goldene Runde läuft':done?'✅ Heute erledigt!':'📅 Meine Aufgabe für heute'}</h2><p>Tag ${Math.min(dn,DAYS)} von ${DAYS} · ${pp} von ${N} Wörtern gesehen${diff>=0?' · super im Plan!':''}</p><p>📅 ${dayStreak()} Tag${dayStreak()===1?'':'e'} hintereinander${done?'':' – mach heute weiter!'}</p></div><button class="btn" id="tgo">${done?'Nochmal ansehen':'Los geht\'s! →'}</button>`}
+    el.innerHTML=(gd?ring(gp,74,gp+'%','⭐ Gold','gold'):done?ring(100,74,'100%','heute'):ring(dayPct(),74,dayPct()+'%','heute'))+`<div style="flex:1"><h2>${gd?'⭐ Goldene Runde läuft':done?'✅ Heute erledigt!':'📅 Meine Aufgabe für heute'}</h2><p>Tag ${Math.min(dn,DAYS)} von ${DAYS} · ${pp} von ${N} Wörtern gesehen${diff>=0?' · super im Plan!':''}</p><p>📅 ${dayStreak()} Tag${dayStreak()===1?'':'e'} hintereinander${done?'':' – mach heute weiter!'}</p></div><button class="btn" id="tgo">${done?'Nochmal ansehen':'Los geht\'s! →'}</button>`}
   $('tgo').onclick=()=>go('heute')}
 function steps(ph){const d=plan.day,rl=d.r?d.r.length:0;const S=[['lernen',`1 Neue Wörter ${Math.min(d.n,plan.pp-d.s)}/${d.n}`],['quiz',`2 Test ${d.q.length}/${d.n}`],['wdh',`3 Wiederholen ${d.rq.length}/${d.r?rl:'…'} · +1 ⭐ extra`]];
   const ord=['lernen','quiz','wdh','fertig'];return `<div class="steps">${S.map(([k,t])=>`<span class="${ord.indexOf(k)<ord.indexOf(ph)?'ok':k===ph?'on':''}">${t}</span>`).join('')}</div>`}
@@ -437,16 +440,20 @@ function heute(){ensureDay();todayCard();try{drawMap()}catch(e){}const d=plan.da
 
 const GN=30;
 function goldDays(){return Object.keys(plan.done).sort()}
+function goldParty(){unlockAudio();const m=[[523,0,.25],[659,.25,.25],[784,.5,.25],[1047,.75,.5],[988,1.3,.2],[1047,1.5,.2],[1175,1.7,.25],[1319,2,.8],[1175,2.9,.2],[1047,3.1,.2],[988,3.3,.2],[1047,3.5,1]];
+  play(m,'triangle',.16);play(m.map(([f,a,d])=>[f*2,a,Math.min(d,.2)]),'sine',.04);play([[262,0,1],[349,1,1],[392,2,1],[523,3,1.4]],'triangle',.1);
+  const bells=[];for(let t=0;t<4.4;t+=.25)bells.push([2093+((t*4)%3)*200,t,.08]);play(bells,'sine',.03);
+  confetti(320);[500,1100,1800,2600,3400].forEach(t=>setTimeout(()=>confetti(240),t))}
 function goldDone(){const d=plan.day;plan.gold[today()]=1;d.gOn=0;stars+=10;save();stat();
   const ds=goldDays(),dd=ds.length,wk=Math.ceil(dd/7),wd=ds.slice((wk-1)*7,wk*7);
   if(dd%7===0&&wd.length===7&&wd.every(t=>plan.gold[t])&&!(plan.chW||[]).includes(wk)){plan.chW=(plan.chW||[]).concat(wk);
     const o=VEH.find(o=>!owned.includes(o.id));if(o){owned.push(o.id);ride=o.id;save();stat();
-      SFX.day();overlay('img/capy_jump.webp',`Schatztruhe! 7 goldene Tage! Darin ist ein neues Fahrzeug für Capy: ${o.n}! 🎉`,4200,SFX.dance);setTimeout(()=>{rideAnim(o,`Juhu! Capy fährt mit: ${o.n}! 🎉`);drawMap()},4400)}}
-  else{SFX.streak();confetti(260);dance('Goldener Tag! ⭐ +10 Bonus-Sterne!',4000)}
+      overlay('img/capy_jump.webp',`Schatztruhe! 7 goldene Tage! Darin ist ein neues Fahrzeug für Capy: ${o.n}! 🎉`,4200,goldParty);setTimeout(()=>{rideAnim(o,`Juhu! Capy fährt mit: ${o.n}! 🎉`);drawMap()},4400)}}
+  else{overlay(wear?outImg():'img/capy_dance.webp','Goldener Tag! ⭐ +10 Bonus-Sterne! Du bist super!',5000,goldParty)}
   say('Goldene Runde geschafft! +10 ⭐','jump');heute()}
 function quiz(x,ph,pool,done){
   const kind=(ph==='wdh'||ph==='gold')&&Math.random()<((rv[x.id]||0)<2?.85:.35)?'esde':x.a&&Math.random()<.25?'art':Math.random()<.55?'mean':'raet';
-  const head=steps(ph)+`<div class="sec">${ph==='quiz'?'Test: neue Wörter':ph==='gold'?`⭐ Goldene Runde ${plan.day.gq.length}/${GN}`:'Wiederholen'}</div>`;
+  const head=steps(ph)+`<div class="sec">${ph==='quiz'?'Test: neue Wörter':ph==='gold'?`⭐ Goldene Runde ${plan.day.gq.length}/${plan.day.g.length} · ${Math.round(plan.day.gq.length/Math.max(1,plan.day.g.length)*100)}%`:'Wiederholen'}</div>`;
   if(kind==='art'){B.innerHTML=`${head}${pic(x)}<div class="sub">Welcher Artikel passt?</div><div class="big">___ ${esc(x.w)}</div><div class="row">${['der','die','das'].map(a=>`<button class="art ${a}" data-a="${a}">${a}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div><div id="after"></div>`;
     let fin=false;B.querySelectorAll('.art').forEach(b=>b.onclick=()=>{if(fin)return;fin=true;const ok=b.dataset.a===x.a;bump(x,ok?1:-1);
       $('fb').innerHTML=(ok?'<span class="ok">Super! ⭐ </span>':'<span class="no">Es heisst </span>')+cw(x);afterNote(x,()=>done(ok))});return}
@@ -628,13 +635,13 @@ function outfitDance(o){const el=$('dance'),im=$('dimg'),sg=SONG[o.id]||SONG['']
   danceT=setTimeout(end,5000);el.onclick=end}
 function setCapy(){const o=$('owl');o.src=outImg()}
 let mapAll=false;
-function drawMap(){const GD=goldDays();const gp=Math.round(plan.pp/N*100),gk=ALL.filter(x=>lvl(x)>=3).length;
+function drawMap(){const GD=goldDays(),GR=plan.day&&plan.day.d===today()&&plan.day.gOn&&!plan.gold[today()],GP=GR?Math.round(plan.day.gq.length/Math.max(1,plan.day.g.length)*100):0;const gp=Math.round(plan.pp/N*100),gk=ALL.filter(x=>lvl(x)>=3).length;
   $('gesamt').innerHTML=ring(gp,96,gp+'%','von allem')+`<div class="sub" style="text-align:left;margin:0;font-size:16px">Du hast schon <b>${plan.pp} von ${N}</b> Wörtern gesehen.<br>${gk} Wörter sitzen schon ★<br>Der Kreis wird voll, wenn du alles gelernt hast!</div>`;
   const dd=daysDone(),cur=Math.min(DAYS,dd+1),cols=7,cr=Math.floor((cur-1)/cols);
   const r0=mapAll?0:Math.max(0,cr-1),r1=mapAll?Math.ceil(DAYS/cols)-1:Math.min(Math.ceil(DAYS/cols)-1,r0+3);let h='';
   for(let k=r0*cols+1;k<=Math.min(DAYS,(r1+1)*cols);k++){const i=k-1,row=Math.floor(i/cols)-r0,col=Math.floor(i/cols)%2?cols-1-i%cols:i%cols,sp=k%7===0;
-    const st=k<=dd?'done':k===cur?'now':'lock',gold=k<=dd&&plan.gold[GD[k-1]];
-    h+=`<div class="cell${st==='now'?' cur':''}" style="grid-row:${row+1};grid-column:${col+1}"><button class="stop ${st}${sp?' sp':''}${gold?' gold':''}" data-k="${k}" ${st==='now'?`style="--p:${dayPct()}"`:''} aria-label="Tag ${k}">${gold?'⭐':st==='done'?'✓':sp?(k===DAYS?'🏁':st==='lock'?'🎁':'🎉'):k}${sp?`<small class="sn">${k===DAYS?'Ziel · '+k:k}</small>`:''}</button>${st==='now'?`<span class="pct">${dayPct()}%</span>`:''}</div>`}
+    const st=k<=dd?'done':k===cur?'now':'lock',gold=k<=dd&&plan.gold[GD[k-1]],gr=GR&&GD[k-1]===today();
+    h+=`<div class="cell${st==='now'||gr?' cur':''}" style="grid-row:${row+1};grid-column:${col+1}"><button class="stop ${st}${sp?' sp':''}${gold?' gold':''}${gr?' gring':''}" data-k="${k}" ${st==='now'?`style="--p:${dayPct()}"`:gr?`style="--p:${GP}"`:''} aria-label="Tag ${k}">${gold?'⭐':st==='done'?'✓':sp?(k===DAYS?'🏁':st==='lock'?'🎁':'🎉'):k}${sp?`<small class="sn">${k===DAYS?'Ziel · '+k:k}</small>`:''}</button>${st==='now'?`<span class="pct">${dayPct()}%</span>`:gr?`<span class="pct gp">⭐ ${GP}%</span>`:''}</div>`}
   $('map').innerHTML=`<svg class="path" id="mpath" aria-hidden="true"></svg>`+h+`<img class="walker${ride?' ride':''}" id="walker" src="${ride?'img/veh_'+ride.slice(2)+'.webp':outImg()}" alt="Capy">`;
   $('mapmore').textContent=mapAll?'Weniger zeigen':`Ganzen Weg zeigen (${DAYS} Tage)`;
   $('map').querySelectorAll('.stop').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;
@@ -800,7 +807,7 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=12;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=13;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAct>15*60e3)checkUpd()});
 const b64e=str=>btoa(unescape(encodeURIComponent(str))),b64d=str=>decodeURIComponent(escape(atob(str)));
