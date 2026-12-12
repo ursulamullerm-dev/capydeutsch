@@ -259,7 +259,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 8 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 9 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -275,9 +275,9 @@ const KEY='ellie-wortschatz-v2';
 const DAYS=84;
 let known={},sel='L1',stars=0,streak=0,mute=false,doneT={},spent=0,owned=[],wear='',lvlSeen=0,rs={},hc={},hturn=0,plan={start:null,pp:0,day:null,done:{},gold:{},chest:0};
 let T0=0;
-function applyState(s){known=s.known||{};if(s.sel)sel=s.sel;stars=s.stars||0;mute=!!s.mute;doneT=s.doneT||{};spent=s.spent||0;owned=s.owned||[];wear=s.wear||'';lvlSeen=s.lvlSeen||0;rs=s.rs||{};hc=s.hc||{};ride=s.ride||'';plan=Object.assign({start:null,pp:0,day:null,done:{},gold:{},chest:0},s.plan||{});T0=s.t||0}
+function applyState(s){known=s.known||{};if(s.sel)sel=s.sel;stars=s.stars||0;mute=!!s.mute;doneT=s.doneT||{};spent=s.spent||0;owned=s.owned||[];wear=s.wear||'';lvlSeen=s.lvlSeen||0;rs=s.rs||{};hc=s.hc||{};ride=s.ride||'';rv=s.rv||{};plan=Object.assign({start:null,pp:0,day:null,done:{},gold:{},chest:0},s.plan||{});T0=s.t||0}
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)applyState(s)}catch(e){}
-const snapshot=()=>({ride,known,sel,stars,mute,doneT,plan,spent,owned,wear,lvlSeen,rs,hc,t:T0});
+const snapshot=()=>({rv,ride,known,sel,stars,mute,doneT,plan,spent,owned,wear,lvlSeen,rs,hc,t:T0});
 const score=s=>Object.keys((s.plan||{}).done||{}).length*1e6+((s.plan||{}).pp||0)*1e3+(s.stars||0);
 let cdoc=null,cTimer=0,cState='wait';
 let idb=null;try{const rq=indexedDB.open('capydeutsch',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('s');rq.onsuccess=()=>{idb=rq.result;
@@ -312,10 +312,10 @@ const lvl=x=>known[x.id]||0;
 /* ---------- sound ---------- */
 let ac=null;
 function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}
+  try{if(ac&&ac.state!=='running'&&ac.state!=='suspended'){try{ac.close()}catch(e){}ac=null}if(ac&&ac.state==='suspended'){ac.resume().then(()=>{},()=>{});setTimeout(()=>{if(ac&&ac.state!=='running'){try{ac.close()}catch(e){}ac=null}},400)}ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}
   try{if(!window._sil){const a=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=');a.setAttribute('playsinline','');a.volume=.01;a.play().catch(()=>{});window._sil=a}}catch(e){}}
 ['touchend','pointerdown','click','keydown'].forEach(ev=>addEventListener(ev,unlockAudio,{passive:true}));
-function play(notes,type='triangle',vol=.16){if(mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+function play(notes,type='triangle',vol=.16){if(mute)return;try{if(ac&&(ac.state==='closed'||ac.state==='interrupted')){try{ac.close()}catch(e){}ac=null}ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
   notes.forEach(([f,at,du])=>{const t0=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+du);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+du+.05)})}catch(e){}}
 const SFX={
   ok:()=>play([[660,0,.2],[880,.09,.2],[1320,.18,.25]]),
@@ -438,7 +438,7 @@ function goldDone(){const d=plan.day;plan.gold[today()]=1;d.gOn=0;stars+=10;save
   else{SFX.streak();confetti(260);dance('Goldener Tag! ⭐ +10 Bonus-Sterne!',4000)}
   say('Goldene Runde geschafft! +10 ⭐','jump');heute()}
 function quiz(x,ph,pool,done){
-  const kind=(ph==='wdh'||ph==='gold')&&Math.random()<.5?'esde':x.a&&Math.random()<.25?'art':Math.random()<.55?'mean':'raet';
+  const kind=(ph==='wdh'||ph==='gold')&&Math.random()<((rv[x.id]||0)<2?.85:.35)?'esde':x.a&&Math.random()<.25?'art':Math.random()<.55?'mean':'raet';
   const head=steps(ph)+`<div class="sec">${ph==='quiz'?'Test: neue Wörter':ph==='gold'?`⭐ Goldene Runde ${plan.day.gq.length}/${GN}`:'Wiederholen'}</div>`;
   if(kind==='art'){B.innerHTML=`${head}${pic(x)}<div class="sub">Welcher Artikel passt?</div><div class="big">___ ${esc(x.w)}</div><div class="row">${['der','die','das'].map(a=>`<button class="art ${a}" data-a="${a}">${a}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div><div id="after"></div>`;
     let fin=false;B.querySelectorAll('.art').forEach(b=>b.onclick=()=>{if(fin)return;fin=true;const ok=b.dataset.a===x.a;bump(x,ok?1:-1);
@@ -447,7 +447,7 @@ function quiz(x,ph,pool,done){
     if(x.a){const wa=['der','die','das'].filter(a=>a!==x.a)[Math.random()<.5?0:1];L.push({t:wa+' '+x.w,a:wa})}
     for(const o of oth){if(L.length>=3)break;L.push({t:full(o),a:o.a})}L=shuf(L);
     B.innerHTML=`${head}${pic(x)}<div class="sub">Wie heisst das auf Deutsch?</div><div class="big" style="font-size:clamp(24px,5vw,36px)">«${esc(x.es)}»</div><div class="opts">${L.map((o,i)=>`<button class="opt" data-i="${i}">${o.a?`<span class="${o.a}">${esc(o.t)}</span>`:esc(o.t)}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div><div id="after"></div>`;
-    let fin=false;B.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(fin)return;fin=true;const ok=!!L[b.dataset.i].ok;
+    let fin=false;B.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(fin)return;fin=true;const ok=!!L[b.dataset.i].ok;rv[x.id]=ok?(rv[x.id]||0)+1:0;
       B.querySelectorAll('.opt').forEach(c=>{if(L[c.dataset.i].ok)c.classList.add('r')});if(!ok)b.classList.add('w');bump(x,ok?1:-1);
       $('fb').innerHTML=(ok?'<span class="ok">Richtig! ⭐ </span>':'<span class="no">Es heisst </span>')+cw(x);afterNote(x,()=>done(ok))});return}
   if(kind==='mean')mc(x,`${head}${pic(x)}<div class="sub">Was heisst das auf Spanisch?</div><div class="big">${cw(x)}</div>`,o=>esc(o.es),'es',done,pool);
@@ -502,7 +502,7 @@ const OUT=[
  {id:'detektiv',n:'Detektiv',sp:1,p:380,img:'capy_detektiv'},
  {id:'regenbogen',n:'Regenbogen-Umhang',sp:1,p:450,img:'capy_regenbogen'}];
 const VEH=[['moto','Motorrad'],['rakete','Rakete'],['rennauto','Rennauto'],['ballon','Heissluftballon'],['velo','Velo'],['boot','Segelboot'],['heli','Helikopter'],['zug','Dampflok'],['skate','Skateboard'],['uboot','U-Boot'],['flugzeug','Flugzeug'],['teppich','Fliegender Teppich']].map(([id,n])=>({id:'v_'+id,n,img:'veh_'+id,veh:1}));
-let ride='';
+let ride='',rv={};
 const VKIND={rakete:'fly',flugzeug:'fly',heli:'fly',ballon:'fly',teppich:'fly',boot:'sail',uboot:'sail'};
 function rideAnim(v,txt){const k=VKIND[v.id.slice(2)]||'drive',T=4600;let el=$('rideov');if(!el){el=document.createElement('div');el.id='rideov';document.body.appendChild(el)}
   el.className='rideov '+k;el.innerHTML=`<div class="rtx">${esc(txt||(k==='fly'?`Huiii! Capy fliegt: ${v.n}! ✈️`:k==='sail'?`Ahoi! Capy segelt: ${v.n}! ⛵`:`Brumm brumm! Capy fährt: ${v.n}! 🏁`))}</div>${k==='sail'?'<div class="wave"></div>':''}<img src="img/${v.img}.webp" alt="${esc(v.n)}">`;el.hidden=false;
@@ -678,7 +678,7 @@ function flipper(){const fc=$('fc');const t=()=>fc.classList.toggle('on');fc.onc
 let inAudio=false,hvoice=null;
 function deVoice(){if(!('speechSynthesis' in window))return null;const v=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));return v.find(v=>v.lang==='de-CH')||v.find(v=>v.lang==='de-DE'&&v.localService)||v[0]||null}
 if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=()=>{hvoice=deVoice()};hvoice=deVoice()}
-function sayDe(t){if(!('speechSynthesis' in window)||mute)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);hvoice=hvoice||deVoice();if(hvoice)u.voice=hvoice;u.lang=hvoice?hvoice.lang:'de-DE';u.rate=.85;speechSynthesis.speak(u)}
+function sayDe(t){if(!('speechSynthesis' in window)||mute)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.onend=u.onerror=()=>{if(ac&&ac.state!=='running'){try{ac.close()}catch(e){}ac=null}};hvoice=hvoice||deVoice();if(hvoice)u.voice=hvoice;u.lang=hvoice?hvoice.lang:'de-DE';u.rate=.85;speechSynthesis.speak(u)}
 function audioDue(back){if(inAudio)return false;hturn++;
   const c=ALL.filter(x=>{const h=hc[x.id];return h&&!h.ok&&h.k>=5&&hturn-(h.t||0)>=3});
   if(!c.length||mute||!('speechSynthesis' in window))return false;
@@ -779,7 +779,7 @@ chips.querySelectorAll('button').forEach(b=>b.onclick=()=>setTopic(b.dataset.t))
 $('snd').onclick=()=>{mute=!mute;save();stat()};
 let armed=false;$('reset').onclick=e=>{const b=e.currentTarget;
   if(!armed){armed=true;b.textContent='¿Seguro? Pulsa otra vez';setTimeout(()=>{armed=false;b.textContent='Borrar progreso'},3000);return}
-  known={};hc={};stars=0;streak=0;doneT={};spent=0;owned=[];wear='';lvlSeen=0;plan={start:null,pp:0,day:null,done:{},gold:{},chest:0};buildPlan();save();stat();armed=false;b.textContent='Progreso borrado'};
+  known={};hc={};rv={};stars=0;streak=0;doneT={};spent=0;owned=[];wear='';lvlSeen=0;plan={start:null,pp:0,day:null,done:{},gold:{},chest:0};buildPlan();save();stat();armed=false;b.textContent='Progreso borrado'};
 lvlSeen=Math.max(lvlSeen,lvIdx());setCapy();setTopic(sel);
 const inClaude=!!(window.claude&&claude.use);
 function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='on'?'☁️ El avance se guarda también en tu cuenta de Claude: no se pierde al recargar ni al cambiar de aparato.':cState==='wait'?'⏳ Comprobando dónde se guarda el avance…':!inClaude?'💾 El avance se guarda solo en este aparato después de cada respuesta. Para más seguridad, haz una «Guardar copia» de vez en cuando.':'⚠️ Abierto sin cuenta de Claude: el avance solo se guarda en este navegador y el navegador puede borrarlo. Guarda una copia de vez en cuando.';el.className='cloud '+(cState==='off'&&!inClaude?'on':cState)}
@@ -791,7 +791,7 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=8;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=9;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAct>15*60e3)checkUpd()});
 const b64e=str=>btoa(unescape(encodeURIComponent(str))),b64d=str=>decodeURIComponent(escape(atob(str)));
