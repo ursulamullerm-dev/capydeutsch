@@ -286,7 +286,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 23 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 24 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -338,7 +338,7 @@ const secOf=x=>{if(TM[sel]&&TM[sel].sec[x.n])return TM[sel].sec[x.n];for(const t
 const full=x=>(x.a?x.a+' ':'')+x.w;
 const cw=x=>x.a?`<span class="${x.a}">${esc(full(x))}</span>`:esc(x.w);
 const WPRE={};function wPre(L){const q=L.filter(n=>n!=null&&!WPRE[n]);q.forEach(n=>WPRE[n]=1);let a=0;const nx=()=>{if(a>=q.length)return;const n=q[a++],im=new Image();im.onload=im.onerror=nx;im.src=`img/w/${n}.webp`};for(let k=0;k<3;k++)nx()}
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});window.caches&&caches.keys().then(ks=>ks.forEach(k=>k.startsWith('capy-img')&&caches.delete(k))).catch(()=>{})}catch(e){}
 const SPI=x=>`<img class="wimg" src="img/w/${x.n}.webp" alt="" draggable="false" fetchpriority="high" onerror="sprErr(this)">`;
 function sprErr(im){const t=+(im.dataset.t||0);if(t>=15||!im.isConnected)return;im.dataset.t=t+1;setTimeout(()=>{if(im.isConnected)im.src=im.src.split('?')[0]+'?r='+(t+1)+'_'+Date.now()},Math.min(4000,600*(t+1)))}
 const pic=(x,c='')=>`<span class="pic pop ${c}" role="img" aria-label="${esc(x.w)}">${SPI(x)}</span>`;
@@ -885,7 +885,7 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=23;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=24;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAct>15*60e3)checkUpd()});
 $('tontest').onclick=()=>{const was=mute;if(mute){mute=false}unlockAudio();play([[523,0,.2],[659,.2,.2],[784,.4,.4]],'triangle',.2);
