@@ -293,7 +293,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 34 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 35 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -903,7 +903,7 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=34;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=35;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAct>15*60e3)checkUpd()});
 $('tontest').onclick=()=>{const was=mute;if(mute){mute=false}unlockAudio();play([[523,0,.2],[659,.2,.2],[784,.4,.4]],'triangle',.2);
@@ -928,7 +928,10 @@ function lzAssign(){const want=lzAvail();if(lz.o.length>=want)return;const seen=
   while(lz.o.length<want){const last=want-lz.o.length<=2,tw=last?lzDayWords():new Set();let best=-1,bs=-1;
     for(let i=0;i<LZN;i++){if(used.has(i))continue;if(i===LZN-1&&lz.o.length<LZN-1)continue;const k=LZ.L[i].k;
       const v=k.filter(x=>tw.has(x)).length*2+(k.length?k.filter(x=>seen.has(x)||tw.has(x)).length/k.length:0)-i*1e-4;if(v>bs){bs=v;best=i}}
-    if(best<0)break;lz.o.push(best);used.add(best)}save()}
+    if(best<0)break;lz.o.push(best);used.add(best)}
+  if(today()<EXAM){const es=[...Array(LZN).keys()].map(i=>[LZ.L[i].k.filter(x=>ELEC.has(x)).length,i]).filter(x=>x[0]>=5).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+    const n=lz.o.length;for(let p=Math.max(0,n-2);p<n;p++){const cur=lz.o[p];if(lz.r[cur]||es.includes(cur))continue;const nx=es.find(i=>!lz.o.includes(i));if(nx!=null)lz.o[p]=nx}}
+  save()}
 const lzToday=()=>{const n=lzAvail();return lz.o.slice(Math.max(0,n-2),n)};
 function lzEsc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 const LZTOK=/([A-Za-zÄÖÜäöüéè]+(?:-[A-Za-zÄÖÜäöü]+)*)/g;
