@@ -293,7 +293,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 33 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 34 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -338,7 +338,11 @@ const OLDP=[],BYT=[];{const u=new Set();T.forEach((t,ti)=>{const L=[];t.sec.forE
 const MIX=[];{const ch=[];BYT.forEach((L,ti)=>{if(!L.length)return;const m=Math.max(1,Math.round(L.length/6.5)),sz=L.length/m;for(let j=0;j<m;j++)ch.push({p:(j+.5)/m,ti,w:L.slice(Math.round(j*sz),Math.round((j+1)*sz))})});
   ch.sort((a,b)=>a.p-b.p||a.ti-b.ti);ch.forEach(c=>MIX.push(...c.w))}
 const PLAN=[];function buildPlan(){if(plan.mixFrom==null){plan.mixFrom=plan.pp||0;if(plan.day&&plan.day.d===today0())plan.mixFrom=Math.max(plan.mixFrom,plan.day.s+plan.day.n)}
-  const head=OLDP.slice(0,plan.mixFrom),hs=new Set(head);PLAN.length=0;PLAN.push(...head,...MIX.filter(i=>!hs.has(i)))}
+  const head=OLDP.slice(0,plan.mixFrom),hs=new Set(head);PLAN.length=0;PLAN.push(...head,...MIX.filter(i=>!hs.has(i)));
+  if(plan.elecFrom==null){const d=plan.day,started=d&&d.d===today0()&&((plan.pp||0)>d.s||(d.q&&d.q.length));plan.elecFrom=started?d.s+d.n:(plan.pp||0)}
+  const ef=plan.elecFrom,rest=PLAN.slice(ef);PLAN.length=ef;PLAN.push(...rest.filter(i=>ELEC.has(i)),...rest.filter(i=>!ELEC.has(i)))}
+const ELEC=new Set();T.forEach(t=>{if(t.id==='L6')t.sec.forEach(s=>{if(!/Tecnolog/i.test(s.t))s.w.forEach(i=>ELEC.add(i))})});const EXAM='2026-12-17';
+function elecLeft(from){let n=0;for(let k=from;k<PLAN.length&&ELEC.has(PLAN[k]);k++)n++;return n}
 buildPlan();
 const N=PLAN.length,K=Math.ceil(N/DAYS);
 const words=()=>{const td=plan.day&&plan.day.n?PLAN.slice(plan.day.s,Math.min(plan.pp,plan.day.s+plan.day.n)).map(i=>ALL[i]):[];if(sel==='today'&&td.length)return td;return PLAN.slice(0,plan.pp).map(i=>ALL[i])};
@@ -421,8 +425,10 @@ function sched(x,ok){const r=rs[x.id]||{s:0};const st=ok?Math.min(r.s+1,INT.leng
 const dueN=off=>Object.values(rs).filter(r=>r.d<=tnum()+off).length;
 const target=()=>Math.min(N,(dayNo()+1)*K);
 function ensureDay(){if(!plan.start)plan.start=today();
-  if(!plan.day||plan.day.d!==today()){const want=Math.min(N-plan.pp,Math.max(K,Math.min(2*K,target()-plan.pp)));
-    plan.day={d:today(),s:plan.pp,n:Math.max(0,want),q:[],r:null,rq:[],fa:[]};save()}}
+  const el=elecLeft(plan.pp),elN=()=>{const dl=Math.max(1,Math.round((Date.parse(EXAM)-Date.parse(today()))/864e5));return Math.min(el,Math.max(K,Math.ceil(el/dl)))};
+  if(!plan.day||plan.day.d!==today()){let want=Math.min(N-plan.pp,Math.max(K,Math.min(2*K,target()-plan.pp)));if(el&&today()<EXAM)want=elN();
+    plan.day={d:today(),s:plan.pp,n:Math.max(0,want),q:[],r:null,rq:[],fa:[]};save()}
+  else if(el&&today()<EXAM&&plan.pp===plan.day.s&&!plan.day.q.length&&!plan.done[today()]&&plan.day.n!==elN()){plan.day.n=elN();save()}}
 function estR(d){const mine=new Set(PLAN.slice(d.s,d.s+d.n).map(i=>ALL[i].n));
   const due=Math.min(30,ALL.filter(x=>rs[x.id]&&rs[x.id].d<=tnum()&&!mine.has(x.n)).length);
   if(due>=5)return due;const weak=PLAN.slice(0,d.s).map(i=>ALL[i]).filter(x=>lvl(x)<3).length;return due+Math.min(5-due,weak)}
@@ -897,7 +903,7 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=33;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=34;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAct>15*60e3)checkUpd()});
 $('tontest').onclick=()=>{const was=mute;if(mute){mute=false}unlockAudio();play([[523,0,.2],[659,.2,.2],[784,.4,.4]],'triangle',.2);
