@@ -304,7 +304,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 48 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 49 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -758,7 +758,7 @@ function drawMap(){const GD=goldDays(),GR=plan.day&&plan.day.d===today()&&plan.d
   const r0=mapAll?0:Math.max(0,cr-1),r1=mapAll?Math.ceil(DAYS/cols)-1:Math.min(Math.ceil(DAYS/cols)-1,r0+3);let h='';
   for(let k=r0*cols+1;k<=Math.min(DAYS,(r1+1)*cols);k++){const i=k-1,row=Math.floor(i/cols)-r0,col=Math.floor(i/cols)%2?cols-1-i%cols:i%cols,sp=k%7===0;
     const st=k<=dd?'done':k===cur?'now':'lock',gold=k<=dd&&plan.gold[GD[k-1]],gr=GR&&GD[k-1]===today();
-    h+=`<div class="cell${st==='now'||gr?' cur':''}" style="grid-row:${row+1};grid-column:${col+1}"><button class="stop ${st}${sp?' sp':''}${gold?' gold':''}${gr?' gring':''}" data-k="${k}" ${st==='now'?`style="--p:${dayPct()}"`:gr?`style="--p:${GP}"`:''} aria-label="Tag ${k}">${gold?'⭐':st==='done'?'✓':sp?(k===DAYS?'🏁':st==='lock'?'🎁':'🎉'):k}${sp?`<small class="sn">${k===DAYS?'Ziel · '+k:k}</small>`:''}</button>${st==='now'?`<span class="pct">${dayPct()}%</span>`:gr?`<span class="pct gp">⭐ ${GP}%</span>`:''}</div>`}
+    h+=`<div class="cell${st==='now'||gr?' cur':''}" style="grid-row:${row+1};grid-column:${col+1}"><button class="stop ${st}${sp?' sp':''}${gold?' gold':''}${gr?' gring':''}" data-k="${k}" ${st==='now'?`style="--p:${xPct()>=0?xPct():dayPct()}"`:gr?`style="--p:${GP}"`:''} aria-label="Tag ${k}">${gold?'⭐':st==='done'?'✓':sp?(k===DAYS?'🏁':st==='lock'?'🎁':'🎉'):k}${sp?`<small class="sn">${k===DAYS?'Ziel · '+k:k}</small>`:''}</button>${st==='now'?`<span class="pct">${dayPct()}%</span>`:gr?`<span class="pct gp">⭐ ${GP}%</span>`:''}</div>`}
   $('map').innerHTML=`<svg class="path" id="mpath" aria-hidden="true"></svg>`+h+`<img class="walker${ride?' ride':''}" id="walker" src="${ride?'img/veh_'+ride.slice(2)+'.webp':outImg()}" alt="Capy">`;
   $('mapmore').textContent=mapAll?'Weniger zeigen':`Ganzen Weg zeigen (${DAYS} Tage)`;
   $('map').querySelectorAll('.stop').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;
@@ -968,7 +968,7 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=48;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=49;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAct>15*60e3)checkUpd()});
 $('songtest').onclick=()=>songParty('Ellie, du bist ein Wörter-Star! ⭐');$('tontest').onclick=()=>{const was=mute;if(mute){mute=false}unlockAudio();play([[523,0,.2],[659,.2,.2],[784,.4,.4]],'triangle',.2);
