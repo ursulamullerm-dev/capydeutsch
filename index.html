@@ -235,6 +235,8 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
 .blzrec{display:inline-block;background:linear-gradient(135deg,#4f46e5,#9333ea);color:#fff;border-radius:999px;padding:8px 18px;font-weight:800;font-size:20px;margin:6px 0}
 .blzbar{height:16px;background:#e0e7ff;border-radius:999px;overflow:hidden;margin:6px 0}#blzf{height:100%;width:100%;background:linear-gradient(90deg,#2563eb,#9333ea);transition:width .1s linear}
 .blzst{font-weight:800;font-size:22px;color:#3730a3;margin:6px 0}.blzw{margin-top:14px}.blzbig{font-size:72px;font-weight:900;color:#6d28d9;line-height:1}
+.lzdeco{display:flex;flex-wrap:wrap;gap:4px 6px;justify-content:center;padding:4px 6px 6px;margin:2px 0 8px;border-bottom:6px solid #c4b5fd;border-radius:0 0 6px 6px}
+.lzd{font-size:clamp(26px,5vw,36px);line-height:1.15}.lzd.lock{filter:grayscale(1) brightness(.2);opacity:.18}
 </style><body>
 <canvas id="fx" aria-hidden="true"></canvas><div id="lzov" hidden></div><div id="dance" aria-live="polite" hidden><div class="dbox"><img id="dimg" src="img/capy_dance.webp" alt="Capy tanzt"><div class="dtx" id="dtx"></div></div></div><div hidden><img src="img/capy_jump.webp" alt=""><img src="img/capy_think.webp" alt=""><img src="img/capy_thumb.webp" alt=""></div>
 <header class="hd"><div class="hin">
@@ -301,7 +303,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 42 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 43 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -956,7 +958,7 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=42;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=43;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAct>15*60e3)checkUpd()});
 $('songtest').onclick=()=>songParty('Ellie, du bist ein Wörter-Star! ⭐');$('tontest').onclick=()=>{const was=mute;if(mute){mute=false}unlockAudio();play([[523,0,.2],[659,.2,.2],[784,.4,.4]],'triangle',.2);
@@ -994,7 +996,7 @@ const LZCOL=['#6d3df0','#2f5bea','#0ea5e9','#14b8a6','#ec4899','#a855f7','#f9731
 const lzBooks=()=>Object.keys(lz.r).length;
 function lzShelf(){const nb=lzBooks(),got=Math.min(LZREW.length,Math.floor(nb/10)),nx=LZREW[got],ids=Object.keys(lz.r).map(Number).sort((a,b)=>(lz.r[a].d>lz.r[b].d)-(lz.r[a].d<lz.r[b].d)||a-b);
   const sh='<div class="lzrows">'+ids.map(i=>`<span class="lzslot"><span class="lzbk" style="background:${LZCOL[i%LZCOL.length]};height:${44+(i*7)%18}px" title="${lzEsc(LZ.L[i].t)}"></span></span>`).join('')+'</div>';
-  return `<div class="lzshelf"><div class="lzsh"><b>📚 Capys Bücherregal: ${nb} ${nb===1?'Buch':'Bücher'}</b><span class="hint">Jede gelesene Geschichte = 1 Buch im Regal</span></div>${sh}<div class="lzcorner">${LZREW.slice(0,got).map(x=>`<span class="lzri" title="${x[1]}">${x[0]}</span>`).join('')}${nx?`<span class="lzri lock" title="${nx[1]}">${nx[0]}</span><span class="hint">Noch ${10-nb%10} ${10-nb%10===1?'Buch':'Bücher'} bis: <b>${nx[1]}</b> für Capys Leseecke</span>`:'<span class="hint">Die Leseecke ist komplett! 👑</span>'}</div></div>`}
+  return `<div class="lzshelf"><div class="lzsh"><b>📚 Capys Bücherregal: ${nb} ${nb===1?'Buch':'Bücher'}</b><span class="hint">Jede gelesene Geschichte = 1 Buch im Regal</span></div><div class="lzdeco">${LZREW.map((x,k)=>`<span class="lzd${k<got?'':' lock'}" title="${x[1]}">${x[0]}</span>`).join('')}</div>${sh}<div class="lzcorner">${nx?`<span class="hint">Noch ${10-nb%10} ${10-nb%10===1?'Buch':'Bücher'} bis: <b>${nx[1]}</b> für Capys Leseecke</span>`:'<span class="hint">Die Leseecke ist komplett! 👑</span>'}</div></div>`}
 function drawLesen(force){const el=$('lesen');if(!el)return;lzAssign();const sg=[lz.o.length,Object.keys(lz.r).length,dayNo(),wear].join();if(!force&&sg===lzSig)return;lzSig=sg;const n=Math.min(lzAvail(),lz.o.length),td=lzToday(),dn=td.filter(i=>lz.r[i]).length;
   const list=lz.o.slice(0,n).map((i,k)=>({i,k})).reverse();
   el.innerHTML=`<div class="lzhead">${ring(Math.round(dn/2*100),64,dn+'/2','heute')}<div><b>Heute: ${dn} von 2 Geschichten gelesen</b><p class="hint">Jeden Tag kommen 2 neue Geschichten. Tippe auf ein Wort, dann siehst du es auf Spanisch. Am Ende siehst du deine Korrektur.</p></div></div>${lzShelf()}<div class="lzlist">${list.map(({i,k})=>`<button class="lzc${lz.r[i]?' done':''}${td.includes(i)&&!lz.r[i]?' new':''}" data-i="${i}"><img src="img/l/${i}.webp" alt="" loading="lazy"><span class="lzt">${lz.r[i]?'✅ ':td.includes(i)?'🆕 ':''}${lzEsc(LZ.L[i].t)}</span>${lz.r[i]?`<span class="lzs">${lz.r[i].s||0}/4 richtig</span>`:''}</button>`).join('')}</div>`;
