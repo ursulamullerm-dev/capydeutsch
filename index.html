@@ -303,7 +303,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 43 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 44 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -803,7 +803,7 @@ function deVoice(){if(!('speechSynthesis' in window))return null;const v=speechS
   const bad=/eddy|flo|grandma|grandpa|oma|opa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|wobble|jester|organ|superstar|trinoids|whisper|zarvox|espeak/i;
   const sc=x=>(/premium/i.test(x.name)?50:0)+(/enhanced|erweitert|verbessert|natural|neural|online/i.test(x.name)?30:0)+(/anna|petra|helena|markus|yannick|katja|conrad|seraphina|amala|killian|google/i.test(x.name)?15:0)+(x.lang==='de-DE'?5:0)+(x.lang==='de-CH'?3:0)-(bad.test(x.name)?100:0);
   return v.slice().sort((a,b)=>sc(b)-sc(a))[0]}
-if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=()=>{hvoice=deVoice()};hvoice=deVoice()}
+/* v44: sin voz del aparato (colgaba Chrome en Mac) */
 const AUDF=new Map();ALL.forEach(x=>{const k=full(x);if(!AUDF.has(k))AUDF.set(k,'a/w/'+x.n+'.mp3')});LZ.L.forEach((S,i)=>AUDF.set(S.t+'. '+S.x,'a/s/'+i+'.mp3'));
 const VO=new Audio();VO.preload='auto';let voOk=false;
 document.addEventListener('pointerdown',()=>{if(voOk)return;voOk=true;try{VO.src='a/w/0.mp3';VO.muted=true;const p=VO.play();if(p)p.then(()=>{VO.pause();VO.muted=false}).catch(()=>{VO.muted=false;voOk=false})}catch(e){}},true);
@@ -814,13 +814,13 @@ function lzRead(t,btn){const lab='🔊 Vorlesen',f=AUDF.get(t);if(!btn)return;
   try{VO.pause();VO.muted=false;VO.src=f;VO.onended=reset;VO.onerror=()=>{if(document.body.contains(btn))btn.textContent='🔇 Audio lädt nicht – nochmal tippen'};
     btn.textContent='⏳ Einen Moment…';const p=VO.play();
     if(p)p.then(()=>{if(document.body.contains(btn))btn.textContent='⏸ Stopp'}).catch(()=>{if(document.body.contains(btn))btn.textContent='🔇 Audio lädt nicht – nochmal tippen'})}catch(e){reset()}}
-function sayDe(t){if(mute)return;const f=AUDF.get(t);if(f){try{if('speechSynthesis' in window&&speechSynthesis.speaking)speechSynthesis.cancel();VO.onended=null;VO.onerror=null;VO.pause();VO.muted=false;VO.src=f;VO.currentTime=0;const p=VO.play();if(p)p.catch(()=>ttsDe(t));return}catch(e){}}ttsDe(t)}
-function ttsDe(t){if(!('speechSynthesis' in window)||mute)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.onend=u.onerror=()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{});if(window._sil&&window._sil.paused)window._sil.play().catch(()=>{})};hvoice=hvoice||deVoice();if(hvoice)u.voice=hvoice;u.lang=hvoice?hvoice.lang:'de-DE';u.rate=.85;speechSynthesis.speak(u)}
+function sayDe(t){if(mute)return;const f=AUDF.get(t);if(f){try{VO.onended=null;VO.onerror=null;VO.pause();VO.muted=false;VO.src=f;VO.currentTime=0;const p=VO.play();if(p)p.catch(()=>{});return}catch(e){}}}
+function ttsDe(t){/* v44: sin voz del aparato */}
 let hLast=-9,hDay={d:'',n:0};
 function audioDue(back){if(inAudio)return false;hturn++;if(hDay.d!==today())hDay={d:today(),n:0};
   if(hturn-hLast<3||hDay.n>=10)return false;
   const c=ALL.filter(x=>{const h=hc[x.id];return h&&!h.ok&&h.k>=5&&hturn-(h.t||0)>=3});
-  if(!c.length||mute||!('speechSynthesis' in window))return false;
+  if(!c.length||mute)return false;
   hLast=hturn;hDay.n++;hearCheck(c[Math.floor(Math.random()*c.length)],back);return true}
 function hearCheck(x,back){inAudio=true;const h=hc[x.id];
   const opts=shuf([x,...others(x,ALL.filter(y=>y.n!==x.n),2,'w')]);
@@ -958,11 +958,11 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=43;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=44;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAct>15*60e3)checkUpd()});
 $('songtest').onclick=()=>songParty('Ellie, du bist ein Wörter-Star! ⭐');$('tontest').onclick=()=>{const was=mute;if(mute){mute=false}unlockAudio();play([[523,0,.2],[659,.2,.2],[784,.4,.4]],'triangle',.2);
-  setTimeout(()=>{$('tonmsg').textContent=`Versión ${MYV} · Sonido de la app: ${was?'estaba APAGADO (🔇), lo he encendido':'encendido'} · Audio: ${ac?ac.state:'—'} · Voz alemana: ${(deVoice()||{}).name||'ninguna'}. Si no has oído tres notas, sube el volumen del iPad y quita el modo silencio.`;if(was){save();stat()}},700)};
+  setTimeout(()=>{$('tonmsg').textContent=`Versión ${MYV} · Sonido de la app: ${was?'estaba APAGADO (🔇), lo he encendido':'encendido'} · Audio: ${ac?ac.state:'—'} · Voz: grabada (Heike). Si no has oído tres notas, sube el volumen del iPad y quita el modo silencio.`;if(was){save();stat()}},700)};
 const b64e=str=>btoa(unescape(encodeURIComponent(str))),b64d=str=>decodeURIComponent(escape(atob(str)));
 $('bkcode').onfocus=()=>$('bkcode').select();
 $('bkmake').onclick=()=>{const code='CAPY1:'+b64e(JSON.stringify(snapshot()));$('bkcode').value=code;$('bkcode').hidden=false;$('bkcopy').hidden=false;$('bkmsg').textContent='Copia creada. Pulsa «Copiar» y pégala en Notas o en un mensaje para guardarla.'};
@@ -1014,7 +1014,7 @@ function lzOpen(i){const S=LZ.L[i],ov=$('lzov'),hard=new Set(S.h.map(w=>w.toLowe
   <div id="lzend"></div></div><div class="lzpop" id="lzpop" hidden></div>`;
   lzImg($('lzim'),i);
   ov.hidden=false;ov.scrollTop=0;document.body.style.overflow='hidden';document.body.classList.add('lzopen');
-  const close=()=>{ov.hidden=true;ov.innerHTML='';document.body.style.overflow='';document.body.classList.remove('lzopen');try{if(speechSynthesis.speaking)speechSynthesis.cancel()}catch(e){}try{VO.pause()}catch(e){}drawLesen(true)};
+  const close=()=>{ov.hidden=true;ov.innerHTML='';document.body.style.overflow='';document.body.classList.remove('lzopen');try{VO.pause()}catch(e){}drawLesen(true)};
   ov.querySelector('.lzx').onclick=close;
   $('lzsay').onclick=()=>lzRead(S.t+'. '+S.x,$('lzsay'));
   const pop=$('lzpop');
