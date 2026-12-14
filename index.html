@@ -301,7 +301,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 39 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 40 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -895,7 +895,7 @@ function typing(kind){
 
 // ⚡ Blitz-Runde: 60 s, Wort → Bedeutung (3 Optionen), Fehler −2 s. Sterne nur in den 2 ersten Runden pro Tag, +10 bei neuem Rekord.
 const BLZ_T=60,BLZ_RUNS=2;let blzI=0;
-function blzPool(){let seen=PLAN.slice(0,plan.pp).map(i=>ALL[i]);if(seen.length<40)seen=seen.concat(PLAN.slice(plan.pp,plan.pp+40-seen.length).map(i=>ALL[i]));
+function blzPool(){const seen=PLAN.slice(0,plan.pp).map(i=>ALL[i]);
   const ex=today()<EXAM,E=shuf(seen.filter(x=>ex&&ELEC.has(x.n))),R=shuf(seen.filter(x=>!(ex&&ELEC.has(x.n)))),deck=[];
   while(E.length||R.length){if(E.length)deck.push(E.pop());if(E.length)deck.push(E.pop());if(R.length)deck.push(R.pop())}
   return {seen,deck,k:0}}
@@ -949,7 +949,7 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=39;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=40;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAct>15*60e3)checkUpd()});
 $('songtest').onclick=()=>songParty('Ellie, du bist ein Wörter-Star! ⭐');$('tontest').onclick=()=>{const was=mute;if(mute){mute=false}unlockAudio();play([[523,0,.2],[659,.2,.2],[784,.4,.4]],'triangle',.2);
