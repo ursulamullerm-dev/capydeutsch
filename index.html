@@ -301,7 +301,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 38 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 39 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -802,7 +802,11 @@ function deVoice(){if(!('speechSynthesis' in window))return null;const v=speechS
   const sc=x=>(/premium/i.test(x.name)?50:0)+(/enhanced|erweitert|verbessert|natural|neural|online/i.test(x.name)?30:0)+(/anna|petra|helena|markus|yannick|katja|conrad|seraphina|amala|killian|google/i.test(x.name)?15:0)+(x.lang==='de-DE'?5:0)+(x.lang==='de-CH'?3:0)-(bad.test(x.name)?100:0);
   return v.slice().sort((a,b)=>sc(b)-sc(a))[0]}
 if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=()=>{hvoice=deVoice()};hvoice=deVoice()}
-function sayDe(t){if(!('speechSynthesis' in window)||mute)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.onend=u.onerror=()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{});if(window._sil&&window._sil.paused)window._sil.play().catch(()=>{})};hvoice=hvoice||deVoice();if(hvoice)u.voice=hvoice;u.lang=hvoice?hvoice.lang:'de-DE';u.rate=.85;speechSynthesis.speak(u)}
+const AUDF=new Map();ALL.forEach(x=>{const k=full(x);if(!AUDF.has(k))AUDF.set(k,'a/w/'+x.n+'.mp3')});
+const VO=new Audio();VO.preload='auto';let voOk=false;
+document.addEventListener('pointerdown',()=>{if(voOk)return;voOk=true;try{VO.src='a/w/0.mp3';VO.muted=true;const p=VO.play();if(p)p.then(()=>{VO.pause();VO.muted=false}).catch(()=>{VO.muted=false;voOk=false})}catch(e){}},true);
+function sayDe(t){if(mute)return;const f=AUDF.get(t);if(f){try{if('speechSynthesis' in window)speechSynthesis.cancel();VO.pause();VO.muted=false;VO.src=f;VO.currentTime=0;const p=VO.play();if(p)p.catch(()=>ttsDe(t));return}catch(e){}}ttsDe(t)}
+function ttsDe(t){if(!('speechSynthesis' in window)||mute)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.onend=u.onerror=()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{});if(window._sil&&window._sil.paused)window._sil.play().catch(()=>{})};hvoice=hvoice||deVoice();if(hvoice)u.voice=hvoice;u.lang=hvoice?hvoice.lang:'de-DE';u.rate=.85;speechSynthesis.speak(u)}
 let hLast=-9,hDay={d:'',n:0};
 function audioDue(back){if(inAudio)return false;hturn++;if(hDay.d!==today())hDay={d:today(),n:0};
   if(hturn-hLast<3||hDay.n>=10)return false;
@@ -891,8 +895,11 @@ function typing(kind){
 
 // ⚡ Blitz-Runde: 60 s, Wort → Bedeutung (3 Optionen), Fehler −2 s. Sterne nur in den 2 ersten Runden pro Tag, +10 bei neuem Rekord.
 const BLZ_T=60,BLZ_RUNS=2;let blzI=0;
-function blzPool(){const seen=PLAN.slice(0,plan.pp).map(i=>ALL[i]);const el=today()<EXAM?seen.filter(x=>ELEC.has(x.n)):[];return {seen,el}}
-function blzPick(P,last){for(let k=0;k<20;k++){const L=P.el.length>=4&&Math.random()<.7?P.el:P.seen;const x=L[Math.floor(Math.random()*L.length)];if(x!==last)return x}return P.seen[0]}
+function blzPool(){let seen=PLAN.slice(0,plan.pp).map(i=>ALL[i]);if(seen.length<40)seen=seen.concat(PLAN.slice(plan.pp,plan.pp+40-seen.length).map(i=>ALL[i]));
+  const ex=today()<EXAM,E=shuf(seen.filter(x=>ex&&ELEC.has(x.n))),R=shuf(seen.filter(x=>!(ex&&ELEC.has(x.n)))),deck=[];
+  while(E.length||R.length){if(E.length)deck.push(E.pop());if(E.length)deck.push(E.pop());if(R.length)deck.push(R.pop())}
+  return {seen,deck,k:0}}
+function blzPick(P,last){if(P.k>=P.deck.length){P.deck=shuf(P.deck);P.k=0;if(P.deck[0]===last&&P.deck.length>1)P.deck.push(P.deck.shift())}return P.deck[P.k++]}
 function blitz(){clearInterval(blzI);const b=plan.blz||(plan.blz={rec:0,d:'',n:0});if(b.d!==today()){b.d=today();b.n=0}
   const left=Math.max(0,BLZ_RUNS-b.n);
   B.innerHTML=`<div class="blz"><div class="blzh">⚡ Blitz-Runde</div><p class="sub">${BLZ_T} Sekunden! Was heisst das Wort auf Spanisch? Jeder Fehler kostet 2 Sekunden.</p>
@@ -942,7 +949,7 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=38;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=39;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAct>15*60e3)checkUpd()});
 $('songtest').onclick=()=>songParty('Ellie, du bist ein Wörter-Star! ⭐');$('tontest').onclick=()=>{const was=mute;if(mute){mute=false}unlockAudio();play([[523,0,.2],[659,.2,.2],[784,.4,.4]],'triangle',.2);
@@ -998,7 +1005,7 @@ function lzOpen(i){const S=LZ.L[i],ov=$('lzov'),hard=new Set(S.h.map(w=>w.toLowe
   <div id="lzend"></div></div><div class="lzpop" id="lzpop" hidden></div>`;
   lzImg($('lzim'),i);
   ov.hidden=false;ov.scrollTop=0;document.body.style.overflow='hidden';document.body.classList.add('lzopen');
-  const close=()=>{ov.hidden=true;ov.innerHTML='';document.body.style.overflow='';document.body.classList.remove('lzopen');try{speechSynthesis.cancel()}catch(e){}drawLesen(true)};
+  const close=()=>{ov.hidden=true;ov.innerHTML='';document.body.style.overflow='';document.body.classList.remove('lzopen');try{speechSynthesis.cancel()}catch(e){}try{VO.pause()}catch(e){}drawLesen(true)};
   ov.querySelector('.lzx').onclick=close;
   $('lzsay').onclick=()=>sayDe(S.t+'. '+S.x);
   const pop=$('lzpop');
