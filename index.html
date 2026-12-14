@@ -289,11 +289,11 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkmake">Guardar copia</button><button class="btn pk" id="bkcopy" hidden>Copiar</button></div>
     <textarea id="bkcode" class="bk" rows="3" readonly hidden aria-label="Código de copia"></textarea>
     <p class="hint" style="margin:10px 0 4px">Para recuperar: pega aquí el código de copia y pulsa «Recuperar».</p>
-    <div class="row" style="justify-content:flex-start"><button class="btn pk" id="tontest">🔊 Probar sonido</button></div><div class="hint" id="tonmsg"></div>
+    <div class="row" style="justify-content:flex-start"><button class="btn pk" id="tontest">🔊 Probar sonido</button><button class="btn pk" id="songtest">🎵 Canción de Capy</button></div><div class="hint" id="tonmsg"></div>
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 35 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 36 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -471,8 +471,8 @@ function heute(){ensureDay();todayCard();try{const dd=plan.day;wPre(PLAN.slice(d
   const first=!plan.done[today()];
   if(first){plan.done[today()]=true;if(d.r.length&&!d.rb){d.rb=1;stars+=10}save();const ds=dayStreak();
     const dd=daysDone(),gift=OUT.find(o=>o.isl===dd);if(dd%7===0&&!(plan.wkB||[]).includes(dd)){plan.wkB=(plan.wkB||[]).concat(dd);stars+=25;save()}
-    if(dd%7===0){SFX.day();setTimeout(()=>overlay(outImg(),WEEKMSG[(dd/7-1)%WEEKMSG.length](dd)+` Geschenk: +25 ⭐`+(gift?` und ein neues Outfit für Capy: ${gift.n}! Schau in deinen Schrank.`:'!'),8000,SFX.dance),1600)}
-    else if([3,5,10,14,21,28,35,42,50,60,70,84].includes(ds)){SFX.day();setTimeout(()=>dance(`${ds} Tage hintereinander! Du bist unglaublich! 🏆`,4500),1600)}else{SFX.day();confetti(320);setTimeout(()=>confetti(200),700)}
+    const st=dd%7===0?WEEKMSG[(dd/7-1)%WEEKMSG.length](dd)+` Geschenk: +25 ⭐`+(gift?` und ein neues Outfit für Capy: ${gift.n}! Schau in deinen Schrank.`:'!'):[3,5,10,14,21,28,35,42,50,60,70,84].includes(ds)?`${ds} Tage hintereinander! Du bist unglaublich! 🏆`:'Ellie, du bist ein Wörter-Star! ⭐';
+    setTimeout(()=>songParty(st),700)
     say(ds>1?`Tagesaufgabe geschafft! ${ds} Tage hintereinander! 🔥`:'Tagesaufgabe geschafft! Ich bin so stolz auf dich! 🎉','jump')}
   if(d.gOn&&!plan.gold[today()]){const gl=d.g.filter(n=>!d.gq.includes(n)).map(n=>ALL[n]);
     if(gl.length){const x=gl[0];return quiz(x,'gold',PLAN.slice(0,plan.pp).map(i=>ALL[i]),ok=>{if(!d.gf.includes(x.n)){d.gf.push(x.n);sched(x,ok)}if(ok){d.gq.push(x.n);stars++}else{d.g=d.g.filter(n=>n!==x.n);d.g.push(x.n)}save();heute()})}
@@ -634,6 +634,12 @@ const MSG=[
  n=>`Hurra! «${n}» gehört jetzt dir! Weisst du noch, wie schwer die Wörter am Anfang waren? Jetzt kannst du sie!`,
  n=>`Wow, Ellie! «${n}» ist geschafft. Du gibst nicht auf – das ist dein Superpower!`,
  n=>`Das Thema «${n}» leuchtet jetzt! Kleine Schritte machen eine grosse Reise. Weiter geht's!`];
+const SONG_EL=new Audio('a/capy_song.mp3');SONG_EL.preload='auto';let songOk=false;
+document.addEventListener('pointerdown',()=>{if(songOk)return;songOk=true;try{SONG_EL.muted=true;const p=SONG_EL.play();if(p)p.then(()=>{SONG_EL.pause();SONG_EL.currentTime=0;SONG_EL.muted=false}).catch(()=>{SONG_EL.muted=false;songOk=false})}catch(e){}},true);
+function songParty(t){const el=$('dance');let dur=25500;
+  if(!mute){try{SONG_EL.pause();SONG_EL.currentTime=0;SONG_EL.muted=false;SONG_EL.volume=1;const p=SONG_EL.play();if(p)p.catch(()=>{SFX.dance()})}catch(e){SFX.dance()}}else dur=5000;
+  overlay(wear?outImg():'img/capy_dance.webp',t,dur,()=>{});let n=0;const cf=setInterval(()=>{if(el.hidden||++n>5){clearInterval(cf);return}confetti(160)},4000);
+  const stop=()=>{el.hidden=true;try{SONG_EL.pause()}catch(e){}clearInterval(cf)};el.onclick=stop;clearTimeout(danceT);danceT=setTimeout(stop,dur)}
 function overlay(img,t,ms,sfx){const el=$('dance');$('dimg').src=img;$('dtx').textContent=t;el.hidden=false;el.className='';void el.offsetWidth;el.className='on';placeBox();(sfx||SFX.dance)();confetti(240);clearTimeout(danceT);danceT=setTimeout(()=>{el.hidden=true},ms);el.onclick=()=>{el.hidden=true}}
 function islandDone(t){const k=islDone();
   let msg=MSG[(k-1)%MSG.length](t.n)+(k>=T.length?' Du hast ALLE Themen geschafft! 👑':'');
@@ -903,10 +909,10 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=35;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=36;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAct>15*60e3)checkUpd()});
-$('tontest').onclick=()=>{const was=mute;if(mute){mute=false}unlockAudio();play([[523,0,.2],[659,.2,.2],[784,.4,.4]],'triangle',.2);
+$('songtest').onclick=()=>songParty('Ellie, du bist ein Wörter-Star! ⭐');$('tontest').onclick=()=>{const was=mute;if(mute){mute=false}unlockAudio();play([[523,0,.2],[659,.2,.2],[784,.4,.4]],'triangle',.2);
   setTimeout(()=>{$('tonmsg').textContent=`Versión ${MYV} · Sonido de la app: ${was?'estaba APAGADO (🔇), lo he encendido':'encendido'} · Audio: ${ac?ac.state:'—'} · Voz alemana: ${(deVoice()||{}).name||'ninguna'}. Si no has oído tres notas, sube el volumen del iPad y quita el modo silencio.`;if(was){save();stat()}},700)};
 const b64e=str=>btoa(unescape(encodeURIComponent(str))),b64d=str=>decodeURIComponent(escape(atob(str)));
 $('bkcode').onfocus=()=>$('bkcode').select();
