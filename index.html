@@ -292,7 +292,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 31 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 32 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -776,7 +776,10 @@ function flipper(){const fc=$('fc');const t=()=>{if(fc.classList.contains('anim'
 
 /* ---------- Hör-Check: nach 5x gewusst -> 3x richtig hören (verteilt) ---------- */
 let inAudio=false,hvoice=null;
-function deVoice(){if(!('speechSynthesis' in window))return null;const v=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));return v.find(v=>v.lang==='de-CH')||v.find(v=>v.lang==='de-DE'&&v.localService)||v[0]||null}
+function deVoice(){if(!('speechSynthesis' in window))return null;const v=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));if(!v.length)return null;
+  const bad=/eddy|flo|grandma|grandpa|oma|opa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|wobble|jester|organ|superstar|trinoids|whisper|zarvox|espeak/i;
+  const sc=x=>(/premium/i.test(x.name)?50:0)+(/enhanced|erweitert|verbessert|natural|neural|online/i.test(x.name)?30:0)+(/anna|petra|helena|markus|yannick|katja|conrad|seraphina|amala|killian|google/i.test(x.name)?15:0)+(x.lang==='de-DE'?5:0)+(x.lang==='de-CH'?3:0)-(bad.test(x.name)?100:0);
+  return v.slice().sort((a,b)=>sc(b)-sc(a))[0]}
 if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=()=>{hvoice=deVoice()};hvoice=deVoice()}
 function sayDe(t){if(!('speechSynthesis' in window)||mute)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.onend=u.onerror=()=>{if(ac&&ac.state!=='running')ac.resume().catch(()=>{});if(window._sil&&window._sil.paused)window._sil.play().catch(()=>{})};hvoice=hvoice||deVoice();if(hvoice)u.voice=hvoice;u.lang=hvoice?hvoice.lang:'de-DE';u.rate=.85;speechSynthesis.speak(u)}
 let hLast=-9,hDay={d:'',n:0};
@@ -893,11 +896,11 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=31;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=32;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAct>15*60e3)checkUpd()});
 $('tontest').onclick=()=>{const was=mute;if(mute){mute=false}unlockAudio();play([[523,0,.2],[659,.2,.2],[784,.4,.4]],'triangle',.2);
-  setTimeout(()=>{$('tonmsg').textContent=`Versión ${MYV} · Sonido de la app: ${was?'estaba APAGADO (🔇), lo he encendido':'encendido'} · Audio: ${ac?ac.state:'—'}. Si no has oído tres notas, sube el volumen del iPad y quita el modo silencio.`;if(was){save();stat()}},700)};
+  setTimeout(()=>{$('tonmsg').textContent=`Versión ${MYV} · Sonido de la app: ${was?'estaba APAGADO (🔇), lo he encendido':'encendido'} · Audio: ${ac?ac.state:'—'} · Voz alemana: ${(deVoice()||{}).name||'ninguna'}. Si no has oído tres notas, sube el volumen del iPad y quita el modo silencio.`;if(was){save();stat()}},700)};
 const b64e=str=>btoa(unescape(encodeURIComponent(str))),b64d=str=>decodeURIComponent(escape(atob(str)));
 $('bkcode').onfocus=()=>$('bkcode').select();
 $('bkmake').onclick=()=>{const code='CAPY1:'+b64e(JSON.stringify(snapshot()));$('bkcode').value=code;$('bkcode').hidden=false;$('bkcopy').hidden=false;$('bkmsg').textContent='Copia creada. Pulsa «Copiar» y pégala en Notas o en un mensaje para guardarla.'};
