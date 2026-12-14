@@ -304,7 +304,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 46 · 12.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 47 · 12.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -496,6 +496,9 @@ function heute(){ensureDay();todayCard();try{const dd=plan.day;wPre(PLAN.slice(d
   try{const el=elecLeft(plan.pp);if(today()<EXAM&&el&&!d.xe&&plan.pp===d.s+d.n){const dl=Math.max(1,Math.round((Date.parse(EXAM)-Date.parse(today()))/864e5)),xn=Math.min(el,Math.ceil(el/dl));
     const bx=document.createElement('div');bx.className='goldbox';bx.innerHTML=`<b>⚡ Strom-Extra</b><br>Am Donnerstag ist die Prüfung über Elektrizität! Lerne heute schon ${xn} Strom-Wörter extra, dann sind es morgen weniger.<div class="row"><button class="btn go" id="xgo">⚡ ${xn} Strom-Wörter lernen</button></div>`;B.insertBefore(bx,B.querySelector('.goldbox,.goldok'));
     $('xgo').onclick=()=>{d.xe=1;d.n+=xn;save();heute()}}}catch(e){}
+  try{if(today()<EXAM&&d.xe&&plan.pp===d.s+d.n){lzAssign();const dl=Math.max(1,Math.round((Date.parse(EXAM)-Date.parse(today()))/864e5)),tdy=lzToday();
+    const es=[...Array(LZN).keys()].filter(i=>LZ.L[i].k.filter(x=>ELEC.has(x)).length>=5&&!lz.r[i]),ex=es.filter(i=>!tdy.includes(i));
+    if(ex.length>2*(dl-1)){const i=ex[0],bx=document.createElement('div');bx.className='goldbox';bx.innerHTML=`<b>⚡ Strom-Geschichte extra</b><br>«${esc(LZ.L[i].t)}» – noch eine Geschichte über Strom für die Prüfung.<div class="row"><button class="btn go" id="xlz">📖 Lesen</button></div>`;B.insertBefore(bx,B.querySelector('.goldbox,.goldok'));$('xlz').onclick=()=>lzOpen(i)}}}catch(e){}
   $('more').onclick=()=>{setTopic('today',true);go('karten')};
   if(!gd)$('gold').onclick=()=>{const seen=PLAN.slice(0,plan.pp).map(i=>ALL[i]);
     const pick=seen.slice().sort((a,b)=>((rs[a.id]?rs[a.id].d:1e9)-(rs[b.id]?rs[b.id].d:1e9))||(lvl(a)-lvl(b))).slice(0,GN*2);
@@ -962,7 +965,7 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=46;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=47;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAct>15*60e3)checkUpd()});
 $('songtest').onclick=()=>songParty('Ellie, du bist ein Wörter-Star! ⭐');$('tontest').onclick=()=>{const was=mute;if(mute){mute=false}unlockAudio();play([[523,0,.2],[659,.2,.2],[784,.4,.4]],'triangle',.2);
@@ -989,7 +992,7 @@ function lzAssign(){const want=lzAvail();if(lz.o.length>=want)return;const seen=
       const v=k.filter(x=>tw.has(x)).length*2+(k.length?k.filter(x=>seen.has(x)||tw.has(x)).length/k.length:0)-i*1e-4;if(v>bs){bs=v;best=i}}
     if(best<0)break;lz.o.push(best);used.add(best)}
   if(today()<EXAM){const es=[...Array(LZN).keys()].map(i=>[LZ.L[i].k.filter(x=>ELEC.has(x)).length,i]).filter(x=>x[0]>=5).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
-    const n=lz.o.length;for(let p=Math.max(0,n-2);p<n;p++){const cur=lz.o[p];if(lz.r[cur]||es.includes(cur))continue;const nx=es.find(i=>!lz.o.includes(i));if(nx!=null)lz.o[p]=nx}}
+    const n=lz.o.length;for(let p=Math.max(0,n-2);p<n;p++){const cur=lz.o[p];if(lz.r[cur]||es.includes(cur))continue;const nx=es.find(i=>!lz.o.includes(i)&&!lz.r[i]);if(nx!=null)lz.o[p]=nx}}
   save()}
 const lzToday=()=>{const n=lzAvail();return lz.o.slice(Math.max(0,n-2),n)};
 function lzEsc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
