@@ -292,7 +292,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <h2 id="ph">Para mamá: progreso de Ellie</h2>
     <h3 style="margin:10px 0 0">Plan de 12 semanas («Tarea de hoy»)</h3>
     <div class="pl" id="plan"></div>
-    <p class="hint">Cada día hay unas palabras nuevas (mezcladas: cada día de 2 o 3 materias distintas de las 16 áreas del Lehrplan 21, en grupos de 6–7 palabras; las palabras de las 8 semanas NMG ya están dentro de NMG.1, NMG.3, NMG.5 y Bildungssprache), un pequeño test de esas palabras y un repaso espaciado: si falla una palabra, vuelve al día siguiente; si la acierta, vuelve a los 3 días, luego a los 7, 14 y 30 días. Si la vuelve a fallar, empieza otra vez desde el día siguiente. Los fallos en los juegos también la devuelven al repaso del día siguiente. Si un día no hace la tarea, al siguiente le tocan algunas más (como máximo el doble). Una palabra «se sabe» cuando Ellie la acierta 3 veces más de las que falla. Todo se guarda en este navegador.</p>
+    <p class="hint">Cada día hay unas palabras nuevas (mezcladas: cada día de 2 o 3 materias distintas de las 16 áreas del Lehrplan 21, en grupos de 6–7 palabras; las palabras de las 8 semanas NMG ya están dentro de NMG.1, NMG.3, NMG.5 y Bildungssprache), un pequeño test de esas palabras y un repaso espaciado: si falla una palabra, vuelve al día siguiente; si la acierta, vuelve a los 3 días, luego a los 7, 14 y 30 días. Si la vuelve a fallar, empieza otra vez desde el día siguiente. Los fallos en los juegos también la devuelven al repaso del día siguiente. Si un día no hace la tarea, lo atrasado se reparte: le tocan como máximo 10 palabras nuevas más al día hasta ponerse al día. Una palabra «se sabe» cuando Ellie la acierta 3 veces más de las que falla. Todo se guarda en este navegador.</p>
     <h3 style="margin:16px 0 4px">Por tema</h3>
     <div class="pg" id="prog"></div>
     <p class="hint" style="margin-top:14px">Los plurales, las explicaciones y las frases de ejemplo los escribió Claude; las ilustraciones y a Capy los creó Claude con Magnific. Las palabras sin plural (como <i>das Wasser</i>) normalmente no se usan en plural. En las palabras abstractas la imagen es una pista para recordar, no un dibujo exacto. Pegatinas del álbum: Twemoji (CC-BY 4.0). Las pegatinas cuentan todas las estrellas ganadas; las estrellas del contador ⭐ son las que Ellie aún puede gastar en el armario de Capy. En «Meine Wörter-Reise» cada punto del camino es un día de la Tarea de hoy: Capy avanza una parada cada vez que Ellie la termina, y cada 7 días hay una parada especial con baile y mensaje. Un tema (materia) se da por terminado cuando el 80 % de sus palabras «se saben»; entonces Capy la felicita.</p>
@@ -305,7 +305,7 @@ h2{font:800 24px/1.2 "Baloo 2",sans-serif;margin:0 0 6px}
     <textarea id="bkin" class="bk" rows="3" aria-label="Pegar código de copia" placeholder="CAPY1:…"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="bkload">Recuperar</button></div>
     <p class="hint" id="bkmsg" aria-live="polite"></p>
-    <p class="hint" style="font-size:13px">Versión 53 · 15.12.2026</p>
+    <p class="hint" style="font-size:13px">Versión 54 · 28.12.2026</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="reset">Borrar progreso</button></div>
   </section>
 </main>
@@ -323,7 +323,8 @@ const SPOK={};function spLoad(f,tries=0){if(SPOK[f]==='ok'||(SPOK[f]==='wait'&&!
 const SPF=n=>'s'+String(Math.floor(n/9)).padStart(3,'0');
 const SP=n=>(spLoad(SPF(n)),`background-image:url(img/${SPF(n)}.webp);`)+`background-position:${(n%3)*50}% ${(Math.floor(n%9/3))*50}%`;
 const KEY='ellie-wortschatz-v2';
-const DAYS=84;
+const DAYS=84,XTRA=10;/* XTRA: máx. palabras extra al día para recuperar atraso */
+let ride='',rv={},house={spent:0,own:[],sel:{}};/* antes de applyState: si no, la copia de localStorage no se puede leer */
 let known={},sel='L1',stars=0,streak=0,mute=false,doneT={},spent=0,owned=[],wear='',lvlSeen=0,rs={},hc={},hturn=0,plan={start:null,pp:0,day:null,done:{},gold:{},chest:0};
 let T0=0;
 const REN={"die Reihenschaltung": "die Serieschaltung", "der Selbstlaut": "der Vokal", "der Mitlaut": "der Konsonant"};function renKeys(){[known,rs,hc,rv].forEach(m=>{if(!m)return;for(const o in REN)if(o in m&&!(REN[o] in m)){m[REN[o]]=m[o];delete m[o]}})}
@@ -441,7 +442,7 @@ const dueN=off=>Object.values(rs).filter(r=>r.d<=tnum()+off).length;
 const target=()=>Math.min(N,(dayNo()+1)*K);
 function ensureDay(){if(!plan.start)plan.start=today();
   const el=elecLeft(plan.pp),elN=()=>{const dl=Math.max(1,Math.round((Date.parse(EXAM)-Date.parse(today()))/864e5));return Math.min(el,Math.max(K,Math.ceil(el/dl)))};
-  if(!plan.day||plan.day.d!==today()){let want=Math.min(N-plan.pp,Math.max(K,Math.min(2*K,target()-plan.pp)));if(el&&today()<EXAM)want=elN();
+  if(!plan.day||plan.day.d!==today()){let want=Math.min(N-plan.pp,Math.max(K,Math.min(K+XTRA,target()-plan.pp)));if(el&&today()<EXAM)want=elN();
     plan.day={d:today(),s:plan.pp,n:Math.max(0,want),q:[],r:null,rq:[],fa:[]};save()}
   else if(el&&today()<EXAM&&plan.pp===plan.day.s&&!plan.day.q.length&&!plan.done[today()]&&plan.day.n!==elN()){plan.day.n=elN();save()}}
 function estR(d){const mine=new Set(PLAN.slice(d.s,d.s+d.n).map(i=>ALL[i].n));
@@ -590,7 +591,6 @@ const OUT=[
  {id:'detektiv',n:'Detektiv',sp:1,p:380,img:'capy_detektiv'},
  {id:'regenbogen',n:'Regenbogen-Umhang',sp:1,p:450,img:'capy_regenbogen'}];
 const VEH=[['moto','Motorrad'],['rakete','Rakete'],['rennauto','Rennauto'],['ballon','Heissluftballon'],['velo','Velo'],['boot','Segelboot'],['heli','Helikopter'],['zug','Dampflok'],['skate','Skateboard'],['uboot','U-Boot'],['flugzeug','Flugzeug'],['teppich','Fliegender Teppich']].map(([id,n])=>({id:'v_'+id,n,img:'veh_'+id,veh:1}));
-let ride='',rv={},house={spent:0,own:[],sel:{}};
 const HS=[['fenster','🪟 Fenster',[['Sonnige Hügel',2],['Winternacht',3],['Meerblick',5]]],
  ['bild','🖼️ Bild',[['Capy-Familie',2],['Schweizer Berge',3],['Planeten',5]]],
  ['bett','🛏️ Bett',[['Holzbett',2],['Prinzessinnenbett',4],['Raketenbett',5]]],
@@ -786,7 +786,7 @@ const fmt=s=>{const[a,b,c]=s.split('-');return `${c}.${b}.${a}`};
 function planInfo(){const el=$('plan');
   if(!plan.start){el.innerHTML=`<div>El plan empieza el día que Ellie abra «Meine Aufgabe für heute» por primera vez. Si quieres, elige tú la fecha de inicio: <input type="date" id="pst"></div><div>${N} palabras en ${DAYS} días = <b>${K} palabras nuevas al día</b>, 7 días a la semana.</div>`}
   else{const dn=dayNo(),tg=Math.min(N,(dn+(plan.done[today()]?1:0))*K),pp=plan.pp,diff=pp-tg,end=new Date((dnum(plan.start)+DAYS-1)*864e5);
-    const st=diff>=0?(diff>K?`✅ Va adelantada (${diff} palabras más de lo previsto).`:'✅ Va al día.'):`⚠️ Va ${-diff} palabras por detrás (≈ ${Math.ceil(-diff/K)} día${Math.ceil(-diff/K)>1?'s':''} de tarea).`;
+    const st=diff>=0?(diff>K?`✅ Va adelantada (${diff} palabras más de lo previsto).`:'✅ Va al día.'):`⚠️ Va ${-diff} palabras por detrás (≈ ${Math.ceil(-diff/K)} día${Math.ceil(-diff/K)>1?'s':''} de tarea). Las recupera poco a poco, con hasta ${XTRA} palabras extra al día: en unos ${Math.ceil(-diff/XTRA)} día${Math.ceil(-diff/XTRA)>1?'s':''}.`;
     const last7=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=ymd(d);return `<i class="${plan.done[k]?'y':''}" title="${fmt(k)}">${'LMXJVSD'[(d.getDay()+6)%7]}</i>`}).join('');
     el.innerHTML=`<div>Inicio: <input type="date" id="pst" value="${plan.start}"> · hoy es el <b>día ${dn+1} de ${DAYS}</b> · termina el <b>${end.getUTCDate()}.${end.getUTCMonth()+1}.${end.getUTCFullYear()}</b></div>
      <div>Palabras ya vistas: <b>${pp} de ${N}</b> (${plan.done[today()]?'hoy':'hasta ayer'} deberían ser ${tg}). ${st}</div>
@@ -974,7 +974,7 @@ function cloudInfo(){const el=$('cloud');if(!el)return;el.textContent=cState==='
     cdoc=d;cState='on';if(!(snap.exists===false&&snap.metadata&&snap.metadata.fromCache)&&(!snap.exists||score(snapshot())>=score(JSON.parse(snap.data().s||'{}'))))cdoc.set({s:JSON.stringify(snapshot()),t:T0||Date.now()}).catch(()=>{})}
   catch(e){cState='off'}clearTimeout(to);cloudInfo()})();
 cloudInfo();
-const MYV=53;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
+const MYV=54;function checkUpd(){if(inClaude||location.protocol==='file:')return;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=/Versión (\d+) ·/.exec(t);if(m&&+m[1]>MYV){let k='capyupd'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}save();location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 let lastAct=Date.now();addEventListener('pointerdown',()=>{lastAct=Date.now()},true);
 checkUpd();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastAct>15*60e3)checkUpd()});
 $('songtest').onclick=()=>songParty('Ellie, du bist ein Wörter-Star! ⭐');$('tontest').onclick=()=>{const was=mute;if(mute){mute=false}unlockAudio();play([[523,0,.2],[659,.2,.2],[784,.4,.4]],'triangle',.2);
